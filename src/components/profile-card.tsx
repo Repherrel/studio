@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/use-auth';
 import type { Profile } from '@/types';
 import BlurredPii from './blurred-pii';
 import Image from 'next/image';
+import { Button } from './ui/button';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -41,10 +42,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
           </div>
         </div>
         <Link
-            href={`/profile/${profile.id}`}
-            className="absolute top-4 right-4 p-2 bg-background/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          href={`/profile/${profile.id}`}
+          className="absolute top-4 right-4"
         >
+          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <ArrowUpRight className="h-5 w-5 text-foreground" />
+          </Button>
         </Link>
       </div>
 
@@ -54,13 +57,21 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 src={profile.resumeUrl}
                 alt={`${profile.name}'s resume`}
                 fill
-                style={{ objectFit: 'contain' }}
+                style={{ objectFit: 'contain', objectPosition: 'top' }}
                 data-ai-hint="resume document"
             />
-             <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button" className="absolute inset-0" />
+            { !isVerifiedReferrer && (
+                 <div className="absolute inset-x-0 top-0 h-1/4 bg-background/50 backdrop-blur-sm flex items-center justify-center">
+                    <Button asChild size="sm" variant="outline">
+                        <Link href="/login">
+                            <Lock className="mr-2 h-4 w-4"/>
+                            Sign in to view
+                        </Link>
+                    </Button>
+                 </div>
+            )}
          </div>
       </div>
-
     </>
   );
 
