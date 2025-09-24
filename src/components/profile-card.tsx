@@ -59,6 +59,11 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </BlurredPii>
                     <CardDescription>{profile.headline}</CardDescription>
                     <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
+                    <div className="flex items-center gap-4 text-muted-foreground mt-2">
+                        <Phone className="h-4 w-4" />
+                        <WhatsappIcon className="h-5 w-5" />
+                        <Mail className="h-4 w-4" />
+                    </div>
                     <div className="flex flex-wrap gap-1 mt-2">
                     {profile.skills.slice(0, 5).map((skill) => (
                         <Badge key={skill} variant="secondary">
@@ -68,47 +73,40 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </div>
                 </div>
                 </Link>
-                <div className="flex flex-col items-end gap-2">
-                    <div className="flex items-center gap-2">
-                        <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
-                            <PopoverTrigger asChild>
-                                <Button variant="outline" size="sm">
-                                    <FileText className="mr-2 h-4 w-4" />
-                                    Resume
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent 
-                            className="w-auto p-0" 
-                            align="end"
-                            >
-                                <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
-                                    <div className="relative w-full">
-                                        <Image 
-                                            src={profile.resumeUrl}
-                                            alt={`${profile.name}'s resume`}
-                                            width={400}
-                                            height={565}
-                                            className="w-full h-auto"
-                                            data-ai-hint="resume document"
-                                        />
-                                    </div>
-                                </ScrollArea>
-                            </PopoverContent>
-                        </Popover>
-                        <Link
-                            href={`/profile/${profile.id}`}
-                            className=" "
-                        >
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <ArrowUpRight className="h-5 w-5 text-foreground" />
+                <div className="flex items-center gap-2">
+                    <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm">
+                                <FileText className="mr-2 h-4 w-4" />
+                                Resume
                             </Button>
-                        </Link>
-                    </div>
-                     <div className="flex items-center gap-4 text-muted-foreground mt-2">
-                        <Phone className="h-4 w-4" />
-                        <WhatsappIcon className="h-5 w-5" />
-                        <Mail className="h-4 w-4" />
-                    </div>
+                        </PopoverTrigger>
+                        <PopoverContent 
+                        className="w-auto p-0" 
+                        align="end"
+                        >
+                            <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
+                                <div className="relative w-full">
+                                    <Image 
+                                        src={profile.resumeUrl}
+                                        alt={`${profile.name}'s resume`}
+                                        width={400}
+                                        height={565}
+                                        className="w-full h-auto"
+                                        data-ai-hint="resume document"
+                                    />
+                                </div>
+                            </ScrollArea>
+                        </PopoverContent>
+                    </Popover>
+                    <Link
+                        href={`/profile/${profile.id}`}
+                        className=" "
+                    >
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <ArrowUpRight className="h-5 w-5 text-foreground" />
+                        </Button>
+                    </Link>
                 </div>
             </div>
             
