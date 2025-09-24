@@ -1,3 +1,4 @@
+
 'use client';
 
 import { createContext, useContext } from 'react';
@@ -5,7 +6,7 @@ import type { User } from '@/types';
 
 interface AuthContextType {
   user: User | null;
-  login: (userId: number) => void;
+  login: (userId: string) => void;
   logout: () => void;
   isLoaded: boolean;
 }

@@ -1,39 +1,47 @@
+
 export type User = {
-  id: number;
+  id: string; // Firebase UID
   name: string;
   email: string;
   role: 'seeker' | 'referrer' | 'admin';
   isVerified?: boolean;
-  profileId?: number;
   avatarUrl?: string;
+  isSubscribed?: boolean;
 };
 
 export type Experience = {
   title: string;
   company: string;
-  duration: string;
-  description: string;
+  startDate: string;
+  endDate?: string;
+  description?: string;
+  duration?: string;
 };
 
 export type Education = {
   school: string;
   degree: string;
-  field: string;
-  duration: string;
+  field?: string;
+  duration?: string;
 };
 
 export type Profile = {
-  id: number;
+  id: string; // Corresponds to Firebase UID
   name: string;
-  headline: string;
+  headline?: string;
   email: string;
-  phone: string;
+  phone?: string;
   location: string;
-  country: string;
-  avatarUrl: string;
-  resumeUrl: string;
-  summary: string;
+  country?: string;
+  avatarUrl?: string;
+  resumeUrl?: string;
+  summary?: string;
   skills: string[];
   experience: Experience[];
   education: Education[];
+  visibility: {
+    hideFromCompanies: boolean;
+    hiddenCompanies?: string;
+    workEmailOnly: boolean;
+  };
 };

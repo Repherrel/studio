@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -15,7 +16,7 @@ import Link from 'next/link';
 
 function SeekerProfileDashboard() {
   const { user } = useAuth();
-  const profile = profiles.find((p) => p.id === user?.profileId);
+  const profile = profiles.find((p) => p.id === user?.id);
   const [isSubscribed, setIsSubscribed] = useState(false); // Demo state
 
   if (!profile) return null;

@@ -32,7 +32,7 @@ export default function MyProfilePage() {
     }
   }, [user, router]);
   
-  const profile = profiles.find((p) => p.id === user?.profileId);
+  const profile = profiles.find((p) => p.id === user?.id);
 
   if (!user || user.role !== 'seeker' || !profile) {
     return (

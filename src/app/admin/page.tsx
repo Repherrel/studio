@@ -1,8 +1,9 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { mockUsers as initialUsers, User } from '@/lib/auth';
+import { User } from '@/types';
 import {
   Card,
   CardContent,
@@ -23,24 +24,68 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Loader2 } from 'lucide-react';
 
 export default function AdminPage() {
   const { user } = useAuth();
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const handleVerificationToggle = (userId: number) => {
-    setUsers(users.map(u => 
-      u.id === userId && u.role === 'referrer'
-        ? { ...u, isVerified: !u.isVerified }
-        : u
-    ));
-    const updatedUser = users.find(u => u.id === userId);
-    if (updatedUser) {
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setIsLoading(true);
+      try {
+        const usersCollection = collection(db, 'users');
+        const userSnapshot = await getDocs(usersCollection);
+        const userList = userSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+        setUsers(userList);
+      } catch (error) {
+        console.error("Error fetching users:", error);
         toast({
-            title: "User Updated",
-            description: `${updatedUser.name}'s verification status changed.`
-        })
+          title: "Error",
+          description: "Failed to fetch users.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (user?.role === 'admin') {
+      fetchUsers();
+    }
+  }, [user, toast]);
+
+  const handleVerificationToggle = async (userId: string) => {
+    const userToUpdate = users.find(u => u.id === userId);
+    if (!userToUpdate || userToUpdate.role !== 'referrer') return;
+
+    const newVerificationStatus = !userToUpdate.isVerified;
+
+    try {
+      const userDocRef = doc(db, 'users', userId);
+      await updateDoc(userDocRef, {
+        isVerified: newVerificationStatus,
+      });
+
+      setUsers(users.map(u => 
+        u.id === userId ? { ...u, isVerified: newVerificationStatus } : u
+      ));
+      
+      toast({
+          title: "User Updated",
+          description: `${userToUpdate.name}'s verification status changed to ${newVerificationStatus ? 'Verified' : 'Not Verified'}.`
+      });
+    } catch (error) {
+      console.error("Error updating user verification:", error);
+      toast({
+        title: "Update Failed",
+        description: "Could not update user verification status.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -79,38 +124,44 @@ export default function AdminPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Verified (Referrers)</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell className="font-medium">{u.name}</TableCell>
-                  <TableCell>{u.email}</TableCell>
-                  <TableCell>
-                    <Badge variant={u.role === 'admin' ? 'destructive' : 'secondary'}>{u.role}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    {u.role === 'referrer' ? (
-                      <Switch
-                        checked={u.isVerified}
-                        onCheckedChange={() => handleVerificationToggle(u.id)}
-                        aria-label="Toggle verification"
-                      />
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </TableCell>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-48">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Verified (Referrers)</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {users.map((u) => (
+                  <TableRow key={u.id}>
+                    <TableCell className="font-medium">{u.name}</TableCell>
+                    <TableCell>{u.email}</TableCell>
+                    <TableCell>
+                      <Badge variant={u.role === 'admin' ? 'destructive' : 'secondary'}>{u.role}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      {u.role === 'referrer' ? (
+                        <Switch
+                          checked={u.isVerified}
+                          onCheckedChange={() => handleVerificationToggle(u.id)}
+                          aria-label="Toggle verification"
+                        />
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>

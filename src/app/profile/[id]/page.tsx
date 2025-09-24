@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -36,7 +37,7 @@ export default function ProfileDetailPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const id = params.id as string;
-  const profile = profiles.find((p) => p.id === parseInt(id));
+  const profile = profiles.find((p) => p.id === id);
 
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
 
