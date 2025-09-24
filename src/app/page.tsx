@@ -45,8 +45,8 @@ export default function Home() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="p-4 md:p-6 flex-1">
+    <div className="relative h-full">
+      <div className="p-4 md:p-6 flex-1 pb-40">
         <header className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight">

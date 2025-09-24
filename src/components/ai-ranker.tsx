@@ -7,10 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Bot, Loader2, Send } from 'lucide-react';
+import { Bot, ChevronDown, ChevronUp, Loader2, Send } from 'lucide-react';
 import type { Profile } from '@/types';
 import { Badge } from './ui/badge';
-import { Separator } from './ui/separator';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
 interface AiRankerProps {
   profiles: Profile[];
@@ -32,6 +32,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<RankProfilesByPromptOutput>([]);
+  const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
 
   const handleRanking = async () => {
@@ -59,73 +60,82 @@ export default function AiRanker({ profiles }: AiRankerProps) {
   };
 
   return (
-    <div className="sticky bottom-0 z-10 w-full bg-background/80 backdrop-blur-sm">
-        <Separator />
-      <div className="container mx-auto p-4">
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bot className="text-primary" /> AI Profile Ranker
-            </CardTitle>
-            <CardDescription>
-              Paste a job description or describe your ideal candidate to rank the
-              profiles above.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <Textarea
-                  placeholder="e.g., Seeking a senior frontend developer with 5+ years of React and TypeScript experience..."
-                  className="mb-2 min-h-[150px]"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  disabled={isLoading}
-                />
-                <Button onClick={handleRanking} disabled={isLoading} className="w-full">
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Ranking...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="mr-2 h-4 w-4" /> Rank Profiles
-                    </>
-                  )}
-                </Button>
-              </div>
-              <div>
-                <h4 className="font-semibold mb-2">Ranked Results</h4>
-                <ScrollArea className="h-[200px] rounded-md border p-4">
-                  {isLoading && (
-                    <div className="flex items-center justify-center h-full">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                  )}
-                  {!isLoading && results.length === 0 && (
-                     <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-                        <p>Results will appear here.</p>
-                    </div>
-                  )}
-                  <div className="space-y-4">
-                  {results.map((result, index) => (
-                    <div key={index}>
-                        <div className="flex items-baseline gap-2">
-                            <Badge className="bg-primary/20 text-primary hover:bg-primary/20">{`#${result.rank}`}</Badge>
-                            <p className="font-semibold truncate">{result.profile.split('\n')[1]?.replace('Name: ', '').trim()}</p>
+    <div className="fixed bottom-4 right-4 z-20">
+      <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-[350px] md:w-[600px]">
+        <Card className="glass-card shadow-lg">
+            <CollapsibleTrigger asChild>
+                <div className="cursor-pointer">
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="flex items-center gap-2">
+                            <Bot className="text-primary" /> AI Profile Ranker
+                            </CardTitle>
+                            <CardDescription>
+                            Paste a job description to rank profiles.
+                            </CardDescription>
                         </div>
-                      <p className="text-sm text-muted-foreground mt-1 pl-2 border-l-2 ml-3">
-                        {result.reason}
-                      </p>
-                    </div>
-                  ))}
+                        <Button variant="ghost" size="icon">
+                            {isOpen ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+                        </Button>
+                    </CardHeader>
+                </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <Textarea
+                      placeholder="e.g., Seeking a senior frontend developer with 5+ years of React and TypeScript experience..."
+                      className="mb-2 min-h-[150px]"
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      disabled={isLoading}
+                    />
+                    <Button onClick={handleRanking} disabled={isLoading} className="w-full">
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Ranking...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="mr-2 h-4 w-4" /> Rank Profiles
+                        </>
+                      )}
+                    </Button>
                   </div>
-                </ScrollArea>
-              </div>
-            </div>
-          </CardContent>
+                  <div>
+                    <h4 className="font-semibold mb-2">Ranked Results</h4>
+                    <ScrollArea className="h-[200px] rounded-md border p-4">
+                      {isLoading && (
+                        <div className="flex items-center justify-center h-full">
+                            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                      )}
+                      {!isLoading && results.length === 0 && (
+                         <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                            <p>Results will appear here.</p>
+                        </div>
+                      )}
+                      <div className="space-y-4">
+                      {results.map((result, index) => (
+                        <div key={index}>
+                            <div className="flex items-baseline gap-2">
+                                <Badge className="bg-primary/20 text-primary hover:bg-primary/20">{`#${result.rank}`}</Badge>
+                                <p className="font-semibold truncate">{result.profile.split('\n')[1]?.replace('Name: ', '').trim()}</p>
+                            </div>
+                          <p className="text-sm text-muted-foreground mt-1 pl-2 border-l-2 ml-3">
+                            {result.reason}
+                          </p>
+                        </div>
+                      ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                </div>
+              </CardContent>
+            </CollapsibleContent>
         </Card>
-      </div>
+      </Collapsible>
     </div>
   );
 }
