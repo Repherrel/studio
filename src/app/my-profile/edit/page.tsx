@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -22,11 +23,14 @@ import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { importProfileFromLinkedIn } from '@/ai/flows/import-profile-from-linkedin';
 import type { Profile } from '@/types';
+import { Switch } from '@/components/ui/switch';
 
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email(),
+  phone: z.string().min(10, "A valid phone number is required."),
+  resumeUrl: z.string().url("A valid resume URL is required."),
   location: z.string().min(2, "Location is required."),
   summary: z.string().optional(),
   skills: z.array(z.object({ value: z.string() })).optional(),
@@ -44,6 +48,11 @@ const profileSchema = z.object({
     startDate: z.string(),
     endDate: z.string(),
   })).optional(),
+  visibility: z.object({
+    hideFromCompanies: z.boolean().default(false),
+    hiddenCompanies: z.string().optional(),
+    workEmailOnly: z.boolean().default(false),
+  })
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -58,17 +67,26 @@ export default function EditProfilePage() {
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
+      resumeUrl: '',
       location: '',
       summary: '',
       skills: [{ value: '' }],
       experience: [{ title: '', company: '', startDate: '', endDate: '', description: '' }],
       education: [{ schoolName: '', degreeName: '', fieldOfStudy: '', startDate: '', endDate: '' }],
+      visibility: {
+        hideFromCompanies: false,
+        hiddenCompanies: '',
+        workEmailOnly: false,
+      }
     },
   });
 
   const { fields: skillFields, append: appendSkill, remove: removeSkill } = useFieldArray({ control: form.control, name: "skills" });
   const { fields: expFields, append: appendExp, remove: removeExp } = useFieldArray({ control: form.control, name: "experience" });
   const { fields: eduFields, append: appendEdu, remove: removeEdu } = useFieldArray({ control: form.control, name: "education" });
+
+  const watchHideFromCompanies = form.watch('visibility.hideFromCompanies');
 
   const handleImport = async () => {
     if (!importData) {
@@ -82,6 +100,8 @@ export default function EditProfilePage() {
         name: result.name,
         email: result.email,
         summary: result.summary,
+        phone: '',
+        resumeUrl: '',
         location: '', // LinkedIn data doesn't provide a single location field in this format
         skills: result.skills.map(s => ({ value: s })),
         experience: result.experience.map(e => ({...e, endDate: e.endDate || ''})),
@@ -137,6 +157,12 @@ export default function EditProfilePage() {
               )} />
               <FormField name="email" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField name="phone" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField name="resumeUrl" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Resume URL</FormLabel><FormControl><Input {...field} placeholder="https://your-resume.com/resume.pdf" /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField name="location" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Location (e.g., City, Country)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
@@ -204,9 +230,68 @@ export default function EditProfilePage() {
             <Button type="button" variant="outline" size="sm" onClick={() => appendEdu({ schoolName: '', degreeName: '', fieldOfStudy: '', startDate: '', endDate: '' })}><Plus className="mr-2 h-4 w-4" /> Add Education</Button>
           </div>
 
+          <Card>
+            <CardHeader><CardTitle>Privacy Settings</CardTitle></CardHeader>
+            <CardContent className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="visibility.workEmailOnly"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                                <FormLabel className="text-base">Verified Referrers Only</FormLabel>
+                                <FormDescription>
+                                    Only users signed in with a verified work email can see your full profile.
+                                </FormDescription>
+                            </div>
+                            <FormControl>
+                                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="visibility.hideFromCompanies"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                                <FormLabel className="text-base">Hide from Specific Companies</FormLabel>
+                                <FormDescription>
+                                    Prevent your profile from being seen by referrers from certain companies.
+                                </FormDescription>
+                            </div>
+                            <FormControl>
+                                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
+                {watchHideFromCompanies && (
+                    <FormField
+                        control={form.control}
+                        name="visibility.hiddenCompanies"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Companies to Hide From</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        {...field}
+                                        placeholder="Enter company names, separated by commas (e.g., Acme Inc, Globex Corp)"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
+            </CardContent>
+          </Card>
+
           <Button type="submit" size="lg">Save Profile</Button>
         </form>
       </Form>
     </div>
   );
-}
+
+    
