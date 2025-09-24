@@ -7,7 +7,7 @@ type BlurredPiiProps = {
   text?: string;
 };
 
-export default function BlurredPii({ children, isBlurred, className, text = "Verified Referrer Access Only" }: BlurredPiiProps) {
+export default function BlurredPii({ children, isBlurred, className, text = "sign in with work email to unlimited view profiles freely" }: BlurredPiiProps) {
   if (!isBlurred) {
     return <div className={className}>{children}</div>;
   }
