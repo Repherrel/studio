@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
+import { profiles as mockProfiles } from '@/lib/data';
 
 function SeekerProfileDashboard() {
   const { user } = useAuth();
@@ -65,28 +66,11 @@ function SeekerProfileDashboard() {
 export default function Home() {
   const { user } = useAuth();
   const [view, setView] = useState<'list' | 'focus'>('list');
-  const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
-  const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [allProfiles, setAllProfiles] = useState<Profile[]>(mockProfiles);
+  const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(mockProfiles);
+  const [isLoading, setIsLoading] = useState(false);
   const [locationKeyword, setLocationKeyword] = useState('');
   const [skillKeyword, setSkillKeyword] = useState('');
-
-  useEffect(() => {
-    setIsLoading(true);
-    // Only fetch profiles that are subscribed
-    const q = query(collection(db, 'profiles'), where('visibility.isSubscribed', '==', true));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const profilesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Profile));
-      setAllProfiles(profilesData);
-      setFilteredProfiles(profilesData);
-      setIsLoading(false);
-    }, (error) => {
-      console.error("Error fetching profiles: ", error);
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
 
   const handleFilter = useCallback(() => {
     let filtered = allProfiles;
@@ -182,3 +166,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

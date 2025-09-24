@@ -61,6 +61,7 @@ export const profiles: Profile[] = [
     visibility: {
       hideFromCompanies: false,
       workEmailOnly: false,
+      isSubscribed: true,
     },
   },
   {
@@ -122,6 +123,7 @@ export const profiles: Profile[] = [
       hideFromCompanies: true,
       hiddenCompanies: 'OldCorp, Legacy Inc.',
       workEmailOnly: true,
+      isSubscribed: true,
     },
   },
   {
@@ -144,7 +146,7 @@ export const profiles: Profile[] = [
         { school: 'INSEAD', degree: 'MBA', field: 'Business Administration', duration: '2017 - 2018' },
         { school: 'American University of Sharjah', degree: 'B.S. in Computer Engineering', field: 'Computer Engineering', duration: '2013 - 2017' }
     ],
-    visibility: { hideFromCompanies: false, workEmailOnly: false }
+    visibility: { hideFromCompanies: false, workEmailOnly: false, isSubscribed: true }
   },
   {
     id: "4",
@@ -166,6 +168,50 @@ export const profiles: Profile[] = [
         { school: 'Columbia University', degree: 'M.S. in Data Science', field: 'Data Science', duration: '2015 - 2017' },
         { school: 'University of Toronto', degree: 'B.S. in Statistics', field: 'Statistics', duration: '2011 - 2015' }
     ],
-    visibility: { hideFromCompanies: false, workEmailOnly: true }
-  }
+    visibility: { hideFromCompanies: false, workEmailOnly: true, isSubscribed: true }
+  },
+  ...Array.from({ length: 46 }, (_, i) => {
+    const id = (i + 5).toString();
+    const firstNames = ["Liam", "Olivia", "Noah", "Emma", "Oliver", "Ava", "Elijah", "Charlotte", "William", "Sophia", "James", "Amelia", "Benjamin", "Isabella", "Lucas", "Mia", "Henry", "Evelyn", "Alexander", "Harper"];
+    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin"];
+    const name = `${firstNames[i % firstNames.length]} ${lastNames[i % lastNames.length]} ${i}`;
+    const locations = ["London, UK", "Paris, France", "Berlin, Germany", "Sydney, Australia", "Singapore", "Toronto, Canada", "Mumbai, India"];
+    const headlines = [
+        "Full Stack Developer | React, Node.js, TypeScript",
+        "Marketing Manager | Digital Strategy & Growth",
+        "Cloud Architect | AWS & Azure Certified",
+        "Graphic Designer | Branding & Visual Identity",
+        "Mobile App Developer | iOS & Android",
+        "DevOps Engineer | CI/CD & Automation",
+        "Cybersecurity Analyst | Threat Detection & Response",
+        "Business Analyst | Requirement Gathering & Process Improvement",
+        "Content Strategist | SEO & Content Marketing",
+        "Human Resources Manager | Talent Acquisition & Employee Relations"
+    ];
+    const allSkills = ["JavaScript", "React", "Node.js", "Python", "Java", "C#", "Ruby", "PHP", "Go", "Swift", "Kotlin", "TypeScript", "HTML", "CSS", "SQL", "NoSQL", "MongoDB", "PostgreSQL", "MySQL", "Docker", "Kubernetes", "AWS", "Azure", "GCP", "Terraform", "Ansible", "Jenkins", "Git", "JIRA", "Agile", "Scrum", "Figma", "Sketch", "Adobe Creative Suite", "Digital Marketing", "SEO", "SEM", "PPC", "Content Marketing", "Social Media Marketing", "Email Marketing", "Google Analytics", "Tableau", "Power BI", "Salesforce", "Zendesk", "HubSpot", "Microsoft Office"];
+
+    return {
+        id,
+        name,
+        headline: headlines[i % headlines.length],
+        email: `${name.toLowerCase().replace(/ /g, '.')}@example.com`,
+        phone: `+1 555-01${i.toString().padStart(2, '0')}`,
+        location: locations[i % locations.length],
+        country: locations[i % locations.length].split(', ')[1],
+        avatarUrl: `https://picsum.photos/seed/${id}/400/400`,
+        resumeUrl: `https://i.imgur.com/example-resume-1.png`,
+        summary: `Highly motivated and results-driven professional with experience in ${headlines[i % headlines.length].split(' | ')[0]}. Seeking to leverage my skills and experience to contribute to a dynamic team.`,
+        skills: Array.from({ length: 5 + (i % 5) }, () => allSkills[Math.floor(Math.random() * allSkills.length)]).filter((v, i, a) => a.indexOf(v) === i),
+        experience: [
+            { title: 'Senior Role', company: 'Tech Solutions Inc.', startDate: '2020', endDate: 'Present', description: 'Key achievements in a fast-paced environment.', duration: '4 Years' },
+            { title: 'Junior Role', company: 'Startup Co.', startDate: '2018', endDate: '2020', description: 'Gained foundational experience.', duration: '2 Years' }
+        ],
+        education: [
+            { school: 'State University', degree: 'B.Sc. in Computer Science', field: 'Computer Science', duration: '2014 - 2018' }
+        ],
+        visibility: { hideFromCompanies: false, workEmailOnly: false, isSubscribed: true }
+    };
+})
 ];
+
+    
