@@ -173,7 +173,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
             </div>
              <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
                 <Button>
-                    {isVerifiedReferrer ? "View Full Profile" : "Sign in with work email to Contact"}
+                    {isVerifiedReferrer ? "Preview" : "Sign in with work email to Contact"}
                     <ArrowUpRight className="ml-2 h-4 w-4"/>
                 </Button>
             </Link>
@@ -218,3 +218,5 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
+
+    
