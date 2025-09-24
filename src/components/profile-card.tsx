@@ -152,7 +152,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   );
 
   const focusContent = (
-    <Card className="w-full max-w-4xl mx-auto">
+    <Card className="w-full max-w-4xl mx-auto group">
         <CardHeader className="flex flex-col sm:flex-row items-start gap-4">
             <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
               <Avatar className="h-24 w-24 border-2 border-primary">
@@ -198,12 +198,14 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                         </ScrollArea>
                     </PopoverContent>
                 </Popover>
-                <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
-                    <Button>
-                        {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
-                        <ArrowUpRight className="ml-2 h-4 w-4"/>
-                    </Button>
-                </Link>
+                 <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
+                        <Button>
+                            {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
+                            <ArrowUpRight className="ml-2 h-4 w-4"/>
+                        </Button>
+                    </Link>
+                </div>
              </div>
         </CardHeader>
         <CardContent>
@@ -246,3 +248,5 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
+
+    
