@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown, FileText, Briefcase, GraduationCap } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, FileText, Briefcase, GraduationCap, Phone, Mail, MessageCircle } from 'lucide-react';
 import { Card, CardDescription, CardTitle, CardContent, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,14 @@ interface ProfileCardProps {
   profile: Profile;
   view: 'focus' | 'list';
 }
+
+const WhatsappIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M22 12A10 10 0 1 1 12 2a10 10 0 0 1 10 10z"/>
+        <path d="M16 10a4 4 0 0 0-8 0c0 4 8 10 8 10s8-6 8-10a4 4 0 0 0-8 0z"/>
+        <path d="M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+    </svg>
+)
 
 export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const { user } = useAuth();
@@ -149,15 +157,22 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
               </Avatar>
             </BlurredPii>
             <div className="flex-1">
-            <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
-                <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>
-            </BlurredPii>
-            <CardDescription className="text-base">{profile.headline}</CardDescription>
-            <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
+                <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
+                    <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>
+                </BlurredPii>
+                <CardDescription className="text-base">{profile.headline}</CardDescription>
+                <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
+                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
+                    <div className="flex items-center gap-4 text-muted-foreground mt-2">
+                        <Phone className="h-4 w-4" />
+                        <WhatsappIcon className="h-5 w-5" />
+                        <Mail className="h-4 w-4" />
+                    </div>
+                 </BlurredPii>
             </div>
              <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
                 <Button>
-                    {isVerifiedReferrer ? "View Full Profile" : "Sign in with work email to view"}
+                    {isVerifiedReferrer ? "View Full Profile" : "Sign in with work email to Contact"}
                     <ArrowUpRight className="ml-2 h-4 w-4"/>
                 </Button>
             </Link>
