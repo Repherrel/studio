@@ -3,53 +3,39 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { List, RectangleVertical } from 'lucide-react';
+import { List, LayoutGrid } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SearchableSelect } from '@/components/searchable-select';
 
 export default function Home() {
   const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
-  const [country, setCountry] = useState('all');
+  const [location, setLocation] = useState('all');
   const [skill, setSkill] = useState('all');
 
-  const countries = ['all', ...Array.from(new Set(profiles.map((p) => p.country)))];
+  const locations = ['all', ...Array.from(new Set(profiles.map((p) => p.location)))];
   const skills = [
     'all',
     ...Array.from(new Set(profiles.flatMap((p) => p.skills))),
   ];
 
-  const handleFilter = (type: 'country' | 'skill', value: string) => {
-    let newCountry = country;
-    let newSkill = skill;
-
-    if (type === 'country') {
-      newCountry = value;
-      setCountry(value);
-    }
-    if (type === 'skill') {
-      newSkill = value;
-      setSkill(value);
-    }
-
+  const handleFilter = useCallback(() => {
     let filtered = profiles;
-    if (newCountry !== 'all') {
-      filtered = filtered.filter((p) => p.country === newCountry);
+    if (location !== 'all') {
+      filtered = filtered.filter((p) => p.location === location);
     }
-    if (newSkill !== 'all') {
-      filtered = filtered.filter((p) => p.skills.includes(newSkill));
+    if (skill !== 'all') {
+      filtered = filtered.filter((p) => p.skills.includes(skill));
     }
     setFilteredProfiles(filtered);
-  };
+  }, [location, skill]);
+
+  useEffect(() => {
+    handleFilter();
+  }, [handleFilter]);
 
 
   return (
@@ -67,30 +53,24 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
-                <Select value={country} onValueChange={(v) => handleFilter('country', v)}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by country" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {countries.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c === 'all' ? 'All Countries' : c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={skill} onValueChange={(v) => handleFilter('skill', v)}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by skill" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {skills.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s === 'all' ? 'All Skills' : s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSelect
+                  value={location}
+                  onChange={(value) => setLocation(value === location ? 'all' : value)}
+                  options={locations.map(l => ({ value: l, label: l === 'all' ? 'All Locations' : l }))}
+                  placeholder="Filter by location"
+                  searchPlaceholder="Search locations..."
+                  emptyPlaceholder="No locations found."
+                  className="w-[180px]"
+                />
+                <SearchableSelect
+                  value={skill}
+                  onChange={(value) => setSkill(value === skill ? 'all' : value)}
+                  options={skills.map(s => ({ value: s, label: s === 'all' ? 'All Skills' : s }))}
+                  placeholder="Filter by skill"
+                  searchPlaceholder="Search skills..."
+                  emptyPlaceholder="No skills found."
+                  className="w-[180px]"
+                />
               </div>
               <div className="flex items-center rounded-md bg-secondary p-1">
                 <Button
@@ -99,7 +79,7 @@ export default function Home() {
                   onClick={() => setView('focus')}
                   className={view === 'focus' ? 'bg-background shadow-sm' : ''}
                 >
-                  <RectangleVertical className="h-5 w-5" />
+                  <LayoutGrid className="h-5 w-5" />
                 </Button>
                 <Button
                   variant={view === 'list' ? 'outline' : 'ghost'}
