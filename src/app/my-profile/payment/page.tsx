@@ -1,8 +1,17 @@
 
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import Script from 'next/script';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { createRazorpayOrder } from '@/ai/flows/create-razorpay-order';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+
 
 const StripeIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -19,8 +28,71 @@ const RazorpayIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 )
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 export default function PaymentPage() {
+  const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleRazorpayPayment = async () => {
+    setIsLoading(true);
+    try {
+      // Amount in smallest currency unit (e.g., 1000 for ₹10.00)
+      const order = await createRazorpayOrder({ amount: 1000, currency: 'INR' });
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Repherrel Pro',
+        description: 'Monthly Subscription',
+        order_id: order.id,
+        handler: function (response: any) {
+          toast({
+            title: "Payment Successful!",
+            description: "Your profile is now listed.",
+          });
+          // Here you would typically verify the payment signature on your backend
+          // For demo, we'll just redirect
+          router.push('/my-profile');
+        },
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+        },
+        theme: {
+          color: '#8B5CF6',
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+      
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Payment Failed",
+        description: "Could not initiate Razorpay payment.",
+        variant: 'destructive'
+      });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+
   return (
+    <>
+    <Script
+        id="razorpay-checkout-js"
+        src="https://checkout.razorpay.com/v1/checkout.js"
+    />
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
@@ -56,12 +128,13 @@ export default function PaymentPage() {
               Choose your payment method
             </h3>
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="h-auto py-4 flex-col gap-2">
+              <Button variant="outline" className="h-auto py-4 flex-col gap-2" disabled>
                 <StripeIcon />
                 Pay with Stripe
                 <span className="text-xs text-muted-foreground">(Global)</span>
               </Button>
-              <Button variant="outline" className="h-auto py-4 flex-col gap-2">
+              <Button variant="outline" className="h-auto py-4 flex-col gap-2" onClick={handleRazorpayPayment} disabled={isLoading}>
+                 {isLoading && <Loader2 className="absolute h-5 w-5 animate-spin"/>}
                 <RazorpayIcon />
                 Pay with Razorpay
                  <span className="text-xs text-muted-foreground">(India)</span>
@@ -71,7 +144,7 @@ export default function PaymentPage() {
         </CardContent>
         <CardFooter className="flex-col items-start text-xs text-muted-foreground gap-2">
             <p>By clicking "Pay", you agree to our Terms of Service and Privacy Policy.</p>
-            <p>This is a placeholder page. No actual payment will be processed.</p>
+            <p>Please use test credentials provided by Razorpay for this demo.</p>
             <Button asChild className="w-full mt-2">
                 <Link href="/my-profile">
                     Go Back
@@ -80,5 +153,6 @@ export default function PaymentPage() {
         </CardFooter>
       </Card>
     </div>
+    </>
   );
 }
