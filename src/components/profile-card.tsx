@@ -102,7 +102,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </Popover>
                     <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
                         <Button size="sm">
-                            {isVerifiedReferrer ? "View Profile" : "Sign in to Contact"}
+                            {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
                             <ArrowUpRight className="ml-2 h-4 w-4"/>
                         </Button>
                     </Link>
@@ -217,7 +217,3 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
-
-    
-
-    
