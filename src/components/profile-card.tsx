@@ -47,46 +47,53 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
         >
           <div className='w-full pb-10'>
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
-                <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
-                <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
-                  <Avatar className="h-20 w-20">
-                      <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
-                      <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                </BlurredPii>
-                <div className="flex-1">
-                    <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
-                    <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
-                    </BlurredPii>
-                    <CardDescription>{profile.headline}</CardDescription>
-                    <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
-                    <div className="flex items-center gap-4 text-muted-foreground mt-2">
-                        <a href={`tel:${profile.phone}`} className="hover:text-primary"><Phone className="h-4 w-4" /></a>
-                        <a href={`https://wa.me/${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary"><WhatsappIcon className="h-5 w-5" /></a>
-                        <a href={`mailto:${profile.email}`} className="hover:text-primary"><Mail className="h-4 w-4" /></a>
-                    </div>
-                    <div className="flex flex-wrap gap-1 mt-2">
-                    {profile.skills.slice(0, 5).map((skill) => (
-                        <Badge key={skill} variant="secondary">
-                        {skill}
-                        </Badge>
-                    ))}
+                <div className="flex items-start gap-4 flex-1">
+                    <Link href={`/profile/${profile.id}`}>
+                        <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
+                        <Avatar className="h-20 w-20">
+                            <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+                            <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        </BlurredPii>
+                    </Link>
+                    <div className="flex-1">
+                        <Link href={`/profile/${profile.id}`}>
+                            <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
+                                <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
+                            </BlurredPii>
+                            <CardDescription>{profile.headline}</CardDescription>
+                            <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
+                        </Link>
+                        <div className="flex items-center gap-4 text-muted-foreground mt-2">
+                            <a href={`tel:${profile.phone}`} className="hover:text-primary"><Phone className="h-4 w-4" /></a>
+                            <a href={`https://wa.me/${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary"><WhatsappIcon className="h-5 w-5" /></a>
+                            <a href={`mailto:${profile.email}`} className="hover:text-primary"><Mail className="h-4 w-4" /></a>
+                        </div>
+                        <div className="flex flex-wrap gap-1 mt-2">
+                        {profile.skills.slice(0, 5).map((skill) => (
+                            <Badge key={skill} variant="secondary">
+                            {skill}
+                            </Badge>
+                        ))}
+                        </div>
                     </div>
                 </div>
-                </Link>
                 <div className="flex flex-col items-end gap-2">
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm"
+                                onMouseEnter={() => setIsResumeOpen(true)}
+                                onMouseLeave={() => setIsResumeOpen(false)}
+                            >
                                 <FileText className="mr-2 h-4 w-4" />
                                 Quick View Resume
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent 
-                        className="w-auto p-0" 
-                        align="end"
-                        onMouseEnter={() => setIsResumeOpen(true)} 
-                        onMouseLeave={() => setIsResumeOpen(false)}
+                            className="w-auto p-0" 
+                            align="end"
+                            onMouseEnter={() => setIsResumeOpen(true)} 
+                            onMouseLeave={() => setIsResumeOpen(false)}
                         >
                             <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
                                 <div className="relative w-full">
@@ -177,7 +184,10 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
              <div className="flex flex-col items-end gap-2">
                 <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                     <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm"
+                           onMouseEnter={() => setIsResumeOpen(true)}
+                           onMouseLeave={() => setIsResumeOpen(false)}
+                        >
                             <FileText className="mr-2 h-4 w-4" />
                             Quick View Resume
                         </Button>
@@ -252,7 +262,3 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
-
-    
-
-    
