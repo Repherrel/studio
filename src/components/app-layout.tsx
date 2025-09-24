@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React from 'react';
@@ -91,19 +92,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             .filter(item => !item.role || item.role === user?.role)
             .map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                    <SidebarMenuButton
-                        isActive={item.active}
-                        tooltip={{ children: item.label }}
-                        className="w-full justify-start"
-                        asChild
-                    >
-                        <span>
-                            <item.icon className="size-4" />
-                            <span className="truncate">{item.label}</span>
-                        </span>
-                    </SidebarMenuButton>
-                </Link>
+                <SidebarMenuButton
+                    asChild
+                    isActive={item.active}
+                    tooltip={{ children: item.label }}
+                    className="w-full justify-start"
+                >
+                    <Link href={item.href}>
+                        <item.icon className="size-4" />
+                        <span className="truncate">{item.label}</span>
+                    </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
           ))}
         </SidebarMenu>
