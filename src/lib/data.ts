@@ -190,6 +190,16 @@ export const profiles: Profile[] = [
     ];
     const allSkills = ["JavaScript", "React", "Node.js", "Python", "Java", "C#", "Ruby", "PHP", "Go", "Swift", "Kotlin", "TypeScript", "HTML", "CSS", "SQL", "NoSQL", "MongoDB", "PostgreSQL", "MySQL", "Docker", "Kubernetes", "AWS", "Azure", "GCP", "Terraform", "Ansible", "Jenkins", "Git", "JIRA", "Agile", "Scrum", "Figma", "Sketch", "Adobe Creative Suite", "Digital Marketing", "SEO", "SEM", "PPC", "Content Marketing", "Social Media Marketing", "Email Marketing", "Google Analytics", "Tableau", "Power BI", "Salesforce", "Zendesk", "HubSpot", "Microsoft Office"];
 
+    const deterministicSkills = (count: number, startIndex: number) => {
+        const selectedSkills = new Set<string>();
+        let currentIndex = startIndex;
+        while(selectedSkills.size < count) {
+            selectedSkills.add(allSkills[currentIndex % allSkills.length]);
+            currentIndex++;
+        }
+        return Array.from(selectedSkills);
+    }
+    
     return {
         id,
         name,
@@ -201,7 +211,7 @@ export const profiles: Profile[] = [
         avatarUrl: `https://picsum.photos/seed/${id}/400/400`,
         resumeUrl: `https://i.imgur.com/example-resume-1.png`,
         summary: `Highly motivated and results-driven professional with experience in ${headlines[i % headlines.length].split(' | ')[0]}. Seeking to leverage my skills and experience to contribute to a dynamic team.`,
-        skills: Array.from({ length: 5 + (i % 5) }, () => allSkills[Math.floor(Math.random() * allSkills.length)]).filter((v, i, a) => a.indexOf(v) === i),
+        skills: deterministicSkills(5 + (i % 5), i * 5),
         experience: [
             { title: 'Senior Role', company: 'Tech Solutions Inc.', startDate: '2020', endDate: 'Present', description: 'Key achievements in a fast-paced environment.', duration: '4 Years' },
             { title: 'Junior Role', company: 'Startup Co.', startDate: '2018', endDate: '2020', description: 'Gained foundational experience.', duration: '2 Years' }
