@@ -69,11 +69,6 @@ export default function MyProfilePage() {
                         <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                     </Link>
                 </Button>
-                <Button variant="outline" asChild>
-                   <Link href={`/profile/${profile.id}`}>
-                        <Eye className="mr-2 h-4 w-4" /> Preview as Referrer
-                    </Link>
-                </Button>
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                     <Link href="/my-profile/payment">
                         <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
