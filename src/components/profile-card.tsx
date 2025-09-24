@@ -162,7 +162,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 </BlurredPii>
                 <CardDescription className="text-base">{profile.headline}</CardDescription>
                 <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
-                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
+                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="none">
                     <div className="flex items-center gap-4 text-muted-foreground mt-2">
                         <Phone className="h-4 w-4" />
                         <WhatsappIcon className="h-5 w-5" />
