@@ -72,12 +72,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                   align="end"
                 >
                     <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
-                        <div className="relative w-full h-auto">
+                        <div className="relative w-full">
                             <Image 
                                 src={profile.resumeUrl}
                                 alt={`${profile.name}'s resume`}
                                 width={400}
-                                height={565} // Approximate height for A4 ratio
+                                height={565}
                                 className="w-full h-auto"
                                 data-ai-hint="resume document"
                             />
