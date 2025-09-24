@@ -22,14 +22,14 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const { user } = useAuth();
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
 
-  const cardContent = (isLinked: boolean) => (
+  const cardContent = (
     <>
       <Avatar className="h-20 w-20">
         <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
         <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1">
-        <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={isLinked}>
+        <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
           <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
         </BlurredPii>
         <CardDescription>{profile.headline}</CardDescription>
@@ -42,7 +42,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
           ))}
         </div>
         <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 mt-2">
-           <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={isLinked}>
+           <BlurredPii isBlurred={!isVerifiedReferrer} displayType="none">
               <div className="text-sm text-muted-foreground space-x-4">
                   <span>{profile.email}</span>
                   <span>{profile.phone}</span>
@@ -69,7 +69,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 p-4 text-white">
-          <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={true} className="!bg-transparent">
+          <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon" className="!bg-transparent">
             <h3 className="text-lg font-bold font-headline">{profile.name}</h3>
           </BlurredPii>
           <p className="text-sm">{profile.headline}</p>
@@ -85,7 +85,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
     return (
       <Link href={`/profile/${profile.id}`} className="block w-full">
         <Card className="relative flex flex-col sm:flex-row items-start gap-4 p-4 transition-all hover:shadow-md group w-full">
-          {cardContent(true)}
+          {cardContent}
         </Card>
       </Link>
     );

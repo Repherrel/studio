@@ -74,12 +74,12 @@ export default function ProfileDetailPage() {
                 <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <BlurredPii isBlurred={!isVerifiedReferrer}>
+                <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button">
                   <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>
                 </BlurredPii>
                 <CardDescription className="text-base">{profile.headline}</CardDescription>
                 <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
-                 <BlurredPii isBlurred={!isVerifiedReferrer}>
+                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button">
                     <div className="text-sm text-muted-foreground mt-2 space-x-4">
                         <span>{profile.email}</span>
                         <span>{profile.phone}</span>
@@ -122,7 +122,7 @@ export default function ProfileDetailPage() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-                <BlurredPii isBlurred={!isVerifiedReferrer}>
+                <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button">
                   <Button variant="outline" className="ml-2" onClick={handleDownload}>
                       <Download className="mr-2 h-4 w-4" /> Download Resume
                   </Button>
