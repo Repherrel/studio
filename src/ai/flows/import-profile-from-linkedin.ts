@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -21,6 +22,8 @@ export type ImportProfileFromLinkedInInput = z.infer<typeof ImportProfileFromLin
 const ImportProfileFromLinkedInOutputSchema = z.object({
   name: z.string().describe('The full name of the job seeker.'),
   email: z.string().email().describe('The email address of the job seeker.'),
+  phone: z.string().optional().describe('The phone number of the job seeker.'),
+  location: z.string().describe('The location of the job seeker.'),
   experience: z
     .array(
       z.object({
@@ -61,11 +64,11 @@ const prompt = ai.definePrompt({
   output: {schema: ImportProfileFromLinkedInOutputSchema},
   prompt: `You are an expert at extracting information from LinkedIn profiles.
 
-  Given the following LinkedIn profile data, extract the name, email, experience, education, skills, and summary.
+  Given the following LinkedIn profile data, extract all available information, including name, email, phone, location, experience, education, skills, and summary.
 
   LinkedIn Profile Data: {{{linkedinData}}}
 
-  Return the information in a structured format according to the schema.  Make sure the email is a valid email.
+  Return the information in a structured format according to the schema. Make sure the email is a valid email.
   If there is no email available, make something up.
   Dates are returned as strings.
   If a field cannot be determined, return null.
@@ -86,3 +89,4 @@ const importProfileFromLinkedInFlow = ai.defineFlow(
   }
 );
 
+    

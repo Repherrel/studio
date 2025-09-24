@@ -30,7 +30,7 @@ const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email(),
   phone: z.string().min(10, "A valid phone number is required."),
-  resumeUrl: z.string().url("A valid resume URL is required."),
+  resume: z.any().refine(files => files?.length == 1, "Resume is required."),
   location: z.string().min(2, "Location is required."),
   summary: z.string().optional(),
   skills: z.array(z.object({ value: z.string() })).optional(),
@@ -68,7 +68,6 @@ export default function EditProfilePage() {
       name: '',
       email: '',
       phone: '',
-      resumeUrl: '',
       location: '',
       summary: '',
       skills: [{ value: '' }],
@@ -87,6 +86,7 @@ export default function EditProfilePage() {
   const { fields: eduFields, append: appendEdu, remove: removeEdu } = useFieldArray({ control: form.control, name: "education" });
 
   const watchHideFromCompanies = form.watch('visibility.hideFromCompanies');
+  const resumeRef = form.register("resume");
 
   const handleImport = async () => {
     if (!importData) {
@@ -100,9 +100,8 @@ export default function EditProfilePage() {
         name: result.name,
         email: result.email,
         summary: result.summary,
-        phone: '',
-        resumeUrl: '',
-        location: '', // LinkedIn data doesn't provide a single location field in this format
+        phone: result.phone || '',
+        location: result.location,
         skills: result.skills.map(s => ({ value: s })),
         experience: result.experience.map(e => ({...e, endDate: e.endDate || ''})),
         education: result.education,
@@ -161,8 +160,8 @@ export default function EditProfilePage() {
               <FormField name="phone" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
-              <FormField name="resumeUrl" control={form.control} render={({ field }) => (
-                <FormItem><FormLabel>Resume URL</FormLabel><FormControl><Input {...field} placeholder="https://your-resume.com/resume.pdf" /></FormControl><FormMessage /></FormItem>
+              <FormField name="resume" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Resume (PDF)</FormLabel><FormControl><Input type="file" accept=".pdf" {...resumeRef} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField name="location" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Location (e.g., City, Country)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
@@ -294,4 +293,5 @@ export default function EditProfilePage() {
     </div>
   );
 
+    
     
