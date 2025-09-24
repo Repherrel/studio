@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -9,21 +10,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { UserSquare, List } from 'lucide-react';
+import { LayoutGrid, List } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel';
 
 export default function Home() {
-  const [view, setView] = useState<'focus' | 'list'>('list');
+  const [view, setView] = useState<'grid' | 'list'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
   const [country, setCountry] = useState('all');
   const [skill, setSkill] = useState('all');
@@ -90,12 +84,12 @@ export default function Home() {
             </Select>
             <div className="flex items-center rounded-md bg-secondary p-1">
               <Button
-                variant={view === 'focus' ? 'outline' : 'ghost'}
+                variant={view === 'grid' ? 'outline' : 'ghost'}
                 size="icon"
-                onClick={() => setView('focus')}
-                className={view === 'focus' ? 'bg-background shadow-sm' : ''}
+                onClick={() => setView('grid')}
+                className={view === 'grid' ? 'bg-background shadow-sm' : ''}
               >
-                <UserSquare className="h-5 w-5" />
+                <LayoutGrid className="h-5 w-5" />
               </Button>
               <Button
                 variant={view === 'list' ? 'outline' : 'ghost'}
@@ -115,25 +109,12 @@ export default function Home() {
             ))}
            </div>
         )}
-        {view === 'focus' && (
-            <Carousel
-                opts={{
-                    align: "start",
-                }}
-                className="w-full"
-            >
-                <CarouselContent>
-                    {filteredProfiles.map((profile) => (
-                        <CarouselItem key={profile.id} className="md:basis-full lg:basis-full">
-                             <div className="p-1">
-                                <ProfileCard profile={profile} view="focus" />
-                             </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-            </Carousel>
+        {view === 'grid' && (
+           <div className="flex flex-col gap-6">
+            {filteredProfiles.map((profile) => (
+                <ProfileCard key={profile.id} profile={profile} view="focus" />
+            ))}
+           </div>
         )}
       </div>
       <AiRanker profiles={filteredProfiles} />
