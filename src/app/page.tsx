@@ -8,34 +8,31 @@ import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
-import { SearchableSelect } from '@/components/searchable-select';
+import { Input } from '@/components/ui/input';
 
 export default function Home() {
   const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
-  const [location, setLocation] = useState('all');
-  const [skill, setSkill] = useState('all');
-
-  const locations = [
-    'all',
-    ...Array.from(new Set(profiles.map((p) => p.location))),
-  ];
-
-  const skills = [
-    'all',
-    ...Array.from(new Set(profiles.flatMap((p) => p.skills))),
-  ];
+  const [locationKeyword, setLocationKeyword] = useState('');
+  const [skillKeyword, setSkillKeyword] = useState('');
 
   const handleFilter = useCallback(() => {
     let filtered = profiles;
-    if (location !== 'all') {
-      filtered = filtered.filter((p) => p.location === location);
+
+    if (locationKeyword) {
+      filtered = filtered.filter((p) =>
+        p.location.toLowerCase().includes(locationKeyword.toLowerCase())
+      );
     }
-    if (skill !== 'all') {
-      filtered = filtered.filter((p) => p.skills.includes(skill));
+
+    if (skillKeyword) {
+      filtered = filtered.filter((p) =>
+        p.skills.some(s => s.toLowerCase().includes(skillKeyword.toLowerCase()))
+      );
     }
+
     setFilteredProfiles(filtered);
-  }, [location, skill]);
+  }, [locationKeyword, skillKeyword]);
 
   useEffect(() => {
     handleFilter();
@@ -57,23 +54,17 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
-                 <SearchableSelect
-                  value={location}
-                  onChange={(value) => setLocation(value === location ? 'all' : value)}
-                  options={locations.map(l => ({ value: l, label: l === 'all' ? 'All Locations' : l }))}
-                  placeholder="Filter by location"
-                  searchPlaceholder="Search locations..."
-                  emptyPlaceholder="No locations found."
-                  className="w-[180px]"
+                 <Input
+                    placeholder="Search by location..."
+                    value={locationKeyword}
+                    onChange={(e) => setLocationKeyword(e.target.value)}
+                    className="w-[180px]"
                 />
-                <SearchableSelect
-                  value={skill}
-                  onChange={(value) => setSkill(value === skill ? 'all' : value)}
-                  options={skills.map(s => ({ value: s, label: s === 'all' ? 'All Skills' : s }))}
-                  placeholder="Filter by skill"
-                  searchPlaceholder="Search skills..."
-                  emptyPlaceholder="No skills found."
-                  className="w-[180px]"
+                <Input
+                    placeholder="Search by skill..."
+                    value={skillKeyword}
+                    onChange={(e) => setSkillKeyword(e.target.value)}
+                    className="w-[180px]"
                 />
               </div>
               <div className="flex items-center rounded-md bg-secondary p-1">
