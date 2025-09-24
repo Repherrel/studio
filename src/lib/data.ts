@@ -11,7 +11,7 @@ export const profiles: Profile[] = [
     location: 'San Francisco, USA',
     country: 'USA',
     avatarUrl: 'https://picsum.photos/seed/1/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=Elena+Rodriguez%0A%0ASENIOR+PRODUCT+MANAGER%0A%0A---%0A%0ASUMMARY%0A%0ASeasoned+Product+Manager+with+over%0A8+years+of+experience+in+launching%0Aand+scaling+AI-powered+SaaS%0Aproducts.+Passionate+about%0Auser-centric+design+and%0Adata-driven+decision+making.%0A%0A---%0A%0AEXPERIENCE%0A%0AInnovateAI+Corp%0ASenior+Product+Manager%0A%0ADataSolutions+Inc.%0AProduct+Manager',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Seasoned Product Manager with over 8 years of experience in launching and scaling AI-powered SaaS products. Passionate about user-centric design and data-driven decision making.',
     skills: ['Product Management', 'AI/ML', 'SaaS', 'Agile', 'Roadmap Planning'],
@@ -53,7 +53,7 @@ export const profiles: Profile[] = [
     location: 'Tokyo, Japan',
     country: 'Japan',
     avatarUrl: 'https://picsum.photos/seed/2/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=Kenji+Tanaka%0A%0ALEAD+DEVOPS+ENGINEER%0A%0A---%0A%0AContact%0A%0AEmail:+kenji.tanaka@example.com%0APhone:+%2B81+90-1234-5678%0ALinkedIn:+linkedin.com/in/kenji%0A%0A---%0A%0ASKILLS%0A%0A-AWS%0A-Kubernetes%0A-Terraform%0A-CI/CD%0A-Python%0A-Go',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Expert DevOps Engineer with a decade of experience in designing, implementing, and managing scalable cloud infrastructure on AWS and GCP. Proven track record in CI/CD pipeline automation and cost optimization.',
     skills: ['DevOps', 'AWS', 'Kubernetes', 'Terraform', 'CI/CD'],
@@ -89,7 +89,7 @@ export const profiles: Profile[] = [
     location: 'Dubai, UAE',
     country: 'UAE',
     avatarUrl: 'https://picsum.photos/seed/3/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=Fatima+Al-Fassi%0A%0AUX/UI+DESIGN+LEAD%0A%0A---%0A%0AProfile%0A%0ACreative+and+detail-oriented%0AUX/UI+Design+Lead+with+a+passion%0Afor+crafting+beautiful+and%0Aintuitive+user+experiences.%0A%0A---%0A%0AEXPERIENCE%0A%0ACreative+Oasis%0AUX/UI+Design+Lead%0A%0AAppMakers+Dubai%0AUX+Designer',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Creative and detail-oriented UX/UI Design Lead with a passion for crafting beautiful and intuitive user experiences. Specialized in mobile-first design and building comprehensive design systems.',
     skills: ['UX Design', 'UI Design', 'Figma', 'Design Systems', 'User Research'],
@@ -125,7 +125,7 @@ export const profiles: Profile[] = [
     location: 'London, UK',
     country: 'UK',
     avatarUrl: 'https://picsum.photos/seed/4/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=David+Chen%0A%0AFULL-STACK+DEVELOPER%0A%0A---%0A%0AExperience%0A%0AFinTech+Solutions+Ltd.%0AFull-Stack+Developer%0A%0AWeb+Weavers%0AJunior+Developer%0A%0A---%0A%0AEducation%0A%0AImperial+College+London%0AM.Eng.+in+Computing%0A%0A---%0A%0ASkills%0A%0AReact,+Node.js,+Python',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Versatile Full-Stack Developer with a strong background in building robust web applications. Proficient in the MERN stack and experienced with Python for backend services and data processing.',
     skills: ['React', 'Node.js', 'Python', 'MongoDB', 'TypeScript'],
@@ -161,7 +161,7 @@ export const profiles: Profile[] = [
     location: 'New York, USA',
     country: 'USA',
     avatarUrl: 'https://picsum.photos/seed/5/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=Simone+Williams%0A%0ADATA+SCIENTIST%0A%0A---%0A%0AEXPERIENCE%0A%0ALexiVerse%0AData+Scientist%0A%0AInsight+Metrics%0AData+Analyst%0A%0A---%0A%0AEDUCATION%0A%0AColumbia+University%0AM.S.+in+Data+Science%0A%0ANew+York+University%0AB.A.+in+Statistics',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Data Scientist specializing in NLP and text analytics. Experienced in building and deploying machine learning models for sentiment analysis, topic modeling, and chatbots.',
     skills: ['Data Science', 'Python', 'NLP', 'PyTorch', 'Scikit-learn'],
@@ -203,7 +203,7 @@ export const profiles: Profile[] = [
     location: 'Berlin, Germany',
     country: 'Germany',
     avatarUrl: 'https://picsum.photos/seed/6/400/500',
-    resumeUrl: 'https://placehold.co/600x800.png?text=Alex+Schmidt%0A%0ACYBERSECURITY+ANALYST%0A%0A---%0A%0ACertifications%0A%0ACertified+Ethical+Hacker+(CEH)%0ACompTIA+Security%2B%0A%0A---%0A%0AEXPERIENCE%0A%0ASecureNet+GmbH%0ACybersecurity+Analyst%0A%0ABerlin+Tech+Group%0AIT+Support+Specialist',
+    resumeUrl: 'https://i.imgur.com/7k4J2l3.jpeg',
     summary:
       'Certified Cybersecurity Analyst focused on threat intelligence and incident response. Skilled in network security, penetration testing, and forensic analysis.',
     skills: ['Cybersecurity', 'Threat Intelligence', 'Penetration Testing', 'SIEM', 'Incident Response'],
@@ -232,4 +232,5 @@ export const profiles: Profile[] = [
   },
 ];
 
+    
     
