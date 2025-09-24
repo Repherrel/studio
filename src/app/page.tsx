@@ -47,7 +47,7 @@ function SeekerProfileDashboard() {
             {!isSubscribed && (
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                     <Link href="/my-profile/payment">
-                        <Briefcase className="mr-2 h-4 w-4" /> List my profile
+                        <Briefcase className="mr-2 h-4 w-4" /> List my Profile in Classifieds
                     </Link>
                 </Button>
             )}
