@@ -2,15 +2,52 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, List } from 'lucide-react';
+import { User, List, Pencil, Eye, Sparkles } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import Link from 'next/link';
+
+function SeekerProfileDashboard() {
+  const { user } = useAuth();
+  const profile = profiles.find((p) => p.id === user?.profileId);
+
+  if (!profile) return null;
+
+  return (
+    <Card className="mb-6">
+        <CardHeader>
+            <CardTitle>Your Profile Dashboard</CardTitle>
+            <CardDescription>Manage your profile and see how you appear to referrers.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <p>Welcome back, {user?.name}! Here's how your profile looks to referrers.</p>
+        </CardContent>
+        <CardFooter className="gap-2">
+            <Button asChild>
+                <Link href="/my-profile/edit">
+                    <Pencil className="mr-2 h-4 w-4" /> Edit Profile
+                </Link>
+            </Button>
+            <Button variant="outline" asChild>
+               <Link href={`/profile/${profile.id}`}>
+                    <Eye className="mr-2 h-4 w-4" /> Preview as Referrer
+                </Link>
+            </Button>
+            <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                <Link href="/my-profile/payment">
+                    <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                </Link>
+            </Button>
+        </CardFooter>
+    </Card>
+  )
+}
+
 
 export default function Home() {
   const { user } = useAuth();
@@ -41,31 +78,11 @@ export default function Home() {
     handleFilter();
   }, [handleFilter]);
   
-  if (user?.role === 'seeker') {
-    return (
-       <div className="flex h-full items-center justify-center">
-        <Card className="m-4 text-center">
-          <CardHeader>
-            <CardTitle>Dashboard for Referrers</CardTitle>
-            <CardDescription>
-              This dashboard is for referrers. As a job seeker, your goal is to get your profile ready for them.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-                <Link href="/my-profile">Go to Your Profile</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
-
   return (
     <div className="flex h-full">
       <div className="relative flex-1">
         <div className="p-4 md:p-6 flex-1 pb-40">
+           {user?.role === 'seeker' && <SeekerProfileDashboard />}
           <header className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold font-headline tracking-tight">

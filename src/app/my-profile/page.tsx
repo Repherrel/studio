@@ -17,11 +17,20 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Briefcase, Eye, GraduationCap, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function MyProfilePage() {
   const { user } = useAuth();
+  const router = useRouter();
   
-  // For this demo, we find the profile that matches the logged-in seeker's ID.
+  // Redirect non-seekers to the main dashboard
+  useEffect(() => {
+    if (user && user.role !== 'seeker') {
+      router.push('/');
+    }
+  }, [user, router]);
+  
   const profile = profiles.find((p) => p.id === user?.profileId);
 
   if (!user || user.role !== 'seeker' || !profile) {
