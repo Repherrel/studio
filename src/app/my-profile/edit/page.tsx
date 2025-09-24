@@ -19,11 +19,21 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Linkedin, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { importProfileFromLinkedIn } from '@/ai/flows/import-profile-from-linkedin';
 import type { Profile } from '@/types';
 import { Switch } from '@/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
 
 
 const profileSchema = z.object({
@@ -122,29 +132,40 @@ export default function EditProfilePage() {
 
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-6">
-      <h1 className="text-3xl font-bold font-headline mb-6">Edit Your Profile</h1>
-
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle>Import from LinkedIn</CardTitle>
-          <CardDescription>
-            Paste your profile data from LinkedIn to automatically fill the form using AI.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            placeholder="Paste your full profile text here..."
-            className="mb-4 min-h-[150px]"
-            value={importData}
-            onChange={(e) => setImportData(e.target.value)}
-            disabled={isLoading}
-          />
-          <Button onClick={handleImport} disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Import with AI
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold font-headline">Edit Your Profile</h1>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">
+              <Linkedin className="mr-2 h-4 w-4" /> Import from LinkedIn
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Import from LinkedIn</DialogTitle>
+              <DialogDescription>
+                Paste your profile data from LinkedIn to automatically fill the form using AI.
+              </DialogDescription>
+            </DialogHeader>
+            <Textarea
+              placeholder="Paste your full profile text here..."
+              className="min-h-[200px]"
+              value={importData}
+              onChange={(e) => setImportData(e.target.value)}
+              disabled={isLoading}
+            />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="ghost">Cancel</Button>
+              </DialogClose>
+              <Button onClick={handleImport} disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Import with AI
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -294,4 +315,6 @@ export default function EditProfilePage() {
   );
 
     
+    
+
     
