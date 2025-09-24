@@ -149,15 +149,16 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
               </Avatar>
             </BlurredPii>
             <div className="flex-1">
-            <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button">
+            <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
                 <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>
             </BlurredPii>
             <CardDescription className="text-base">{profile.headline}</CardDescription>
             <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
             </div>
-             <Link href={`/profile/${profile.id}`}>
+             <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
                 <Button>
-                    View Full Profile <ArrowUpRight className="ml-2 h-4 w-4"/>
+                    {isVerifiedReferrer ? "View Full Profile" : "Sign in with work email to view"}
+                    <ArrowUpRight className="ml-2 h-4 w-4"/>
                 </Button>
             </Link>
         </CardHeader>
