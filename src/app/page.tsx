@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { List, RectangleVertical } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
@@ -40,7 +41,7 @@ export default function Home() {
     setFilteredProfiles(filtered);
   };
   
-  useState(() => {
+  useEffect(() => {
     setFilters({
       countries,
       skills,
@@ -48,7 +49,7 @@ export default function Home() {
       skill,
       onFilterChange: handleFilter
     });
-  });
+  }, [setFilters, countries, skills, country, skill, handleFilter]);
 
 
   return (
