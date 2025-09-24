@@ -61,14 +61,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 data-ai-hint="resume document"
             />
             { !isVerifiedReferrer && (
-                 <div className="absolute inset-x-0 top-0 h-1/4 bg-background/50 backdrop-blur-sm flex items-center justify-center">
-                    <Button asChild size="sm" variant="outline">
-                        <Link href="/login">
-                            <Lock className="mr-2 h-4 w-4"/>
-                            Sign in to view
-                        </Link>
-                    </Button>
-                 </div>
+                 <div className="absolute inset-x-0 top-0 h-1/4 bg-background/20 backdrop-blur-sm" />
             )}
          </div>
       </div>
