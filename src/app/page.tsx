@@ -9,8 +9,12 @@ import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/use-auth';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function Home() {
+  const { user } = useAuth();
   const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
   const [locationKeyword, setLocationKeyword] = useState('');
@@ -37,6 +41,26 @@ export default function Home() {
   useEffect(() => {
     handleFilter();
   }, [handleFilter]);
+  
+  if (user?.role === 'seeker') {
+    return (
+       <div className="flex h-full items-center justify-center">
+        <Card className="m-4 text-center">
+          <CardHeader>
+            <CardTitle>Access Denied</CardTitle>
+            <CardDescription>
+              This dashboard is for referrers only.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+                <Link href="/my-profile">Go to Your Profile</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
 
   return (

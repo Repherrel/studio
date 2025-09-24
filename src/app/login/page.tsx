@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -37,7 +38,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
 
-  const handleLogin = (role: 'seeker' | 'referrer') => {
+  const handleLogin = (role: 'seeker' | 'referrer' | 'admin') => {
     // For demo purposes, we log in as the first user with that role.
     const userToLogin = mockUsers.find(u => u.role === role);
     if (userToLogin) {
