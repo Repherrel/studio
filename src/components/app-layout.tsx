@@ -28,17 +28,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const isMobile = useIsMobile();
-  const { filters, isMobile: isSidebarMobile, setOpenMobile } = useSidebar();
+  const { filters, setOpenMobile } = useSidebar();
 
-  if (filters?.onFilterChange && isSidebarMobile) {
-      filters.onFilterChange = (type, value) => {
-          const originalFilter = filters.onFilterChange;
-          if (originalFilter) {
-              originalFilter(type, value);
-          }
-          setOpenMobile(false);
-      }
-  }
 
   const menuItems = [
     {
@@ -109,7 +100,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {pathname === '/' && filters && (
             <>
                 <Separator className="my-2" />
-                <FilterSidebar {...filters} />
+                <FilterSidebar {...filters} onFilterChange={(type, value) => {
+                    filters.onFilterChange(type, value);
+                    if (isMobile) {
+                        setOpenMobile(false);
+                    }
+                }} />
             </>
         )}
       </SidebarContent>
