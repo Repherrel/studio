@@ -34,7 +34,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   const listContent = (
      <Collapsible open={isExpanded} onOpenChange={setIsExpanded} asChild>
-        <Card className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full">
+        <Card className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full pb-10">
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
                 <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
                 <Avatar className="h-20 w-20">
@@ -85,9 +85,6 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                                         className="w-full h-auto"
                                         data-ai-hint="resume document"
                                     />
-                                    { !isVerifiedReferrer && (
-                                        <div className="absolute inset-x-0 top-0 h-1/4 bg-background/50 backdrop-blur-sm" />
-                                    )}
                                 </div>
                             </ScrollArea>
                         </PopoverContent>
