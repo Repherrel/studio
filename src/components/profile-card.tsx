@@ -46,7 +46,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   if (view === 'list') {
     return (
-      <Card className="flex flex-col sm:flex-row items-start gap-4 p-4 transition-all hover:shadow-md">
+      <Card className="flex flex-col sm:flex-row items-start gap-4 p-4 transition-all hover:shadow-md group">
         <Avatar className="h-20 w-20">
           <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
           <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
@@ -64,6 +64,14 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
               </Badge>
             ))}
           </div>
+           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 mt-2">
+             <BlurredPii isBlurred={!isVerifiedReferrer} text="Sign in with work email to view profile for free">
+                <div className="text-sm text-muted-foreground space-x-4">
+                    <span>{profile.email}</span>
+                    <span>{profile.phone}</span>
+                </div>
+             </BlurredPii>
+           </div>
         </div>
         <Button asChild variant="outline">
             <Link href={`/profile/${profile.id}`}>View Profile</Link>

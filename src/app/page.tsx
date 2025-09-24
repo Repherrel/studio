@@ -16,7 +16,7 @@ import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 
 export default function Home() {
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'grid' | 'list'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
   const [country, setCountry] = useState('all');
   const [skill, setSkill] = useState('all');

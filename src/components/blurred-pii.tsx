@@ -4,9 +4,10 @@ type BlurredPiiProps = {
   children: React.ReactNode;
   isBlurred: boolean;
   className?: string;
+  text?: string;
 };
 
-export default function BlurredPii({ children, isBlurred, className }: BlurredPiiProps) {
+export default function BlurredPii({ children, isBlurred, className, text = "Verified Referrer Access Only" }: BlurredPiiProps) {
   if (!isBlurred) {
     return <div className={className}>{children}</div>;
   }
@@ -15,8 +16,8 @@ export default function BlurredPii({ children, isBlurred, className }: BlurredPi
     <div className={cn("relative", className)}>
       <div className="blur-sm select-none">{children}</div>
       <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
-        <p className="text-xs font-semibold text-foreground/70 p-1 rounded-md bg-secondary">
-          Verified Referrer Access Only
+        <p className="text-xs font-semibold text-foreground/70 p-1 rounded-md bg-secondary text-center">
+          {text}
         </p>
       </div>
     </div>
