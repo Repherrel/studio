@@ -41,10 +41,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
           <div className='w-full pb-10'>
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
                 <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
-                <Avatar className="h-20 w-20">
-                    <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
-                    <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
+                  <Avatar className="h-20 w-20">
+                      <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+                      <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </BlurredPii>
                 <div className="flex-1">
                     <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
                     <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
@@ -140,10 +142,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const focusContent = (
     <Card className="w-full max-w-4xl mx-auto">
         <CardHeader className="flex flex-col sm:flex-row items-start gap-4">
-            <Avatar className="h-24 w-24 border-2 border-primary">
-            <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
-            <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
+              <Avatar className="h-24 w-24 border-2 border-primary">
+                <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+                <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+            </BlurredPii>
             <div className="flex-1">
             <BlurredPii isBlurred={!isVerifiedReferrer} displayType="button">
                 <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>

@@ -69,10 +69,12 @@ export default function ProfileDetailPage() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader className="flex flex-col sm:flex-row items-start gap-4">
-              <Avatar className="h-24 w-24 border-2 border-primary">
-                <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
-                <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-              </Avatar>
+              <BlurredPii isBlurred={!isVerifiedReferrer} displayType='none'>
+                <Avatar className="h-24 w-24 border-2 border-primary">
+                  <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+                  <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+              </BlurredPii>
               <div className="flex-1">
                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
                   <CardTitle className="text-3xl font-headline">{profile.name}</CardTitle>
