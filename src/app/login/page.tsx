@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
 import { mockUsers } from '@/lib/auth';
-import { Bot, Linkedin } from 'lucide-react';
+import { Bot, Linkedin, Mail } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -66,11 +66,29 @@ export default function LoginPage() {
         <CardContent className="grid gap-6">
             <div>
                 <h3 className="font-semibold text-lg mb-4 text-center">For Job Seekers</h3>
-                <Button className="w-full" onClick={() => handleLogin('seeker')}>
-                    <Linkedin className="mr-2 h-5 w-5" />
-                    Sign in with LinkedIn
-                </Button>
-                 <p className="text-xs text-muted-foreground mt-2 text-center">Showcase your profile and get referred by industry professionals.</p>
+                <div className="grid gap-2">
+                    <Button className="w-full" onClick={() => handleLogin('seeker')}>
+                        <Linkedin className="mr-2 h-5 w-5" />
+                        Sign in with LinkedIn
+                    </Button>
+
+                    <div className="relative my-2">
+                        <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-card px-2 text-muted-foreground">
+                            Or
+                            </span>
+                        </div>
+                    </div>
+
+                    <Button variant="outline" className="w-full" onClick={() => handleLogin('seeker')}>
+                        <Mail className="mr-2 h-5 w-5" />
+                        Sign up with Email
+                    </Button>
+                </div>
+                 <p className="text-xs text-muted-foreground mt-3 text-center">Showcase your profile and get referred by industry professionals.</p>
             </div>
             
             <Separator />
