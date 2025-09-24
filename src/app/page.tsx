@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { List, User } from 'lucide-react';
+import { User, List } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
@@ -47,9 +46,9 @@ export default function Home() {
        <div className="flex h-full items-center justify-center">
         <Card className="m-4 text-center">
           <CardHeader>
-            <CardTitle>Access Denied</CardTitle>
+            <CardTitle>Dashboard for Referrers</CardTitle>
             <CardDescription>
-              This dashboard is for referrers only.
+              This dashboard is for referrers. As a job seeker, your goal is to get your profile ready for them.
             </CardDescription>
           </CardHeader>
           <CardContent>
