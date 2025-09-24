@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Briefcase, Eye, GraduationCap, Pencil, Sparkles } from 'lucide-react';
+import { Briefcase, Eye, EyeOff, GraduationCap, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -73,6 +73,9 @@ export default function MyProfilePage() {
                     <Link href="/my-profile/payment">
                         <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
                     </Link>
+                </Button>
+                 <Button variant="outline" disabled>
+                    <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
                 </Button>
             </CardFooter>
         </Card>
