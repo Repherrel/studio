@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Separator } from './ui/separator';
+import { cn } from '@/lib/utils';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -34,7 +35,11 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   const listContent = (
      <Collapsible open={isExpanded} onOpenChange={setIsExpanded} asChild>
-        <Card className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full pb-10">
+        <Card 
+            className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full pb-10"
+            onMouseEnter={() => setIsExpanded(true)}
+            onMouseLeave={() => setIsExpanded(false)}
+        >
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
                 <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
                 <Avatar className="h-20 w-20">
@@ -127,18 +132,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 </div>
             </CollapsibleContent>
 
-            <CollapsibleTrigger asChild>
-                <div 
-                    onMouseEnter={() => setIsExpanded(true)}
-                    onMouseLeave={() => setIsExpanded(false)}
-                    className="absolute bottom-2 left-1/2 -translate-x-1/2"
-                >
-                    <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs">
-                        Show More
-                        <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                    </Button>
-                </div>
-            </CollapsibleTrigger>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
+                <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs pointer-events-none">
+                    Show More
+                    <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', isExpanded && 'rotate-180')} />
+                </Button>
+            </div>
         </Card>
     </Collapsible>
   );
