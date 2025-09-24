@@ -79,7 +79,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                         href={`/profile/${profile.id}`}
                     >
                         <Button>
-                        Preview <User className="ml-2 h-4 w-4"/>
+                        View in Classifieds View <User className="ml-2 h-4 w-4"/>
                         </Button>
                     </Link>
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
