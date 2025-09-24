@@ -172,12 +172,39 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     <Mail className="h-4 w-4" />
                 </div>
             </div>
-             <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
-                <Button>
-                    {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
-                    <ArrowUpRight className="ml-2 h-4 w-4"/>
-                </Button>
-            </Link>
+             <div className="flex flex-col items-end gap-2">
+                <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
+                    <PopoverTrigger asChild>
+                        <Button variant="outline" size="sm" onMouseEnter={() => setIsResumeOpen(true)} onMouseLeave={() => setIsResumeOpen(false)}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Quick View Resume
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent 
+                    className="w-auto p-0" 
+                    align="end"
+                    >
+                        <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
+                            <div className="relative w-full">
+                                <Image 
+                                    src={profile.resumeUrl}
+                                    alt={`${profile.name}'s resume`}
+                                    width={400}
+                                    height={565}
+                                    className="w-full h-auto"
+                                    data-ai-hint="resume document"
+                                />
+                            </div>
+                        </ScrollArea>
+                    </PopoverContent>
+                </Popover>
+                <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
+                    <Button>
+                        {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
+                        <ArrowUpRight className="ml-2 h-4 w-4"/>
+                    </Button>
+                </Link>
+             </div>
         </CardHeader>
         <CardContent>
             <div className="mb-6">
@@ -219,5 +246,3 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
-
-    
