@@ -41,6 +41,7 @@ export default function ProfileDetailPage() {
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
 
   const handleDownload = () => {
+    if (!isVerifiedReferrer) return;
     toast({
       title: "Resume Downloaded",
       description: `The resume for ${profile?.name} has been downloaded.`,
@@ -121,10 +122,11 @@ export default function ProfileDetailPage() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-
-                <Button variant="outline" className="ml-2" disabled={!isVerifiedReferrer} onClick={handleDownload}>
-                    <Download className="mr-2 h-4 w-4" /> Download Resume
-                </Button>
+                <BlurredPii isBlurred={!isVerifiedReferrer}>
+                  <Button variant="outline" className="ml-2" onClick={handleDownload}>
+                      <Download className="mr-2 h-4 w-4" /> Download Resume
+                  </Button>
+                </BlurredPii>
             </CardFooter>
           </Card>
         </div>
