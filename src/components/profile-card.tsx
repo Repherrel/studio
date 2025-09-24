@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, FileText, Lock } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useState } from 'react';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -25,6 +26,7 @@ interface ProfileCardProps {
 export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const { user } = useAuth();
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   const cardContent = (
     <>
@@ -50,14 +52,24 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
           </div>
         </Link>
         <div className="flex items-center gap-2">
-            <Popover>
+            <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" size="sm">
-                        <FileText className="mr-2 h-4 w-4" />
-                        Resume
-                    </Button>
+                    <div 
+                      onMouseEnter={() => setIsResumeOpen(true)} 
+                      onMouseLeave={() => setIsResumeOpen(false)}
+                    >
+                      <Button variant="outline" size="sm">
+                          <FileText className="mr-2 h-4 w-4" />
+                          Resume
+                      </Button>
+                    </div>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="end">
+                <PopoverContent 
+                  onMouseEnter={() => setIsResumeOpen(true)} 
+                  onMouseLeave={() => setIsResumeOpen(false)}
+                  className="w-auto p-0" 
+                  align="end"
+                >
                     <div className="relative h-[400px] w-[300px] md:h-[500px] md:w-[400px] bg-muted rounded-md overflow-hidden">
                         <Image 
                             src={profile.resumeUrl}
