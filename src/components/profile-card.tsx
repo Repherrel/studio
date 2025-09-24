@@ -75,13 +75,6 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 </div>
                 </Link>
                 <div className="flex flex-col items-end gap-2">
-                    <Link
-                        href={`/profile/${profile.id}`}
-                    >
-                        <Button>
-                        View in Classifieds View <User className="ml-2 h-4 w-4"/>
-                        </Button>
-                    </Link>
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
                             <Button variant="outline" size="sm">
