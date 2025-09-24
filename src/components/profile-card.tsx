@@ -43,7 +43,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const listContent = (
      <Collapsible open={isExpanded} onOpenChange={setIsExpanded} asChild>
         <Card 
-            className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full"
+            className="group relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full"
         >
           <div className='w-full pb-10'>
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
@@ -100,12 +100,14 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                             </ScrollArea>
                         </PopoverContent>
                     </Popover>
-                    <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
-                        <Button size="sm">
-                            {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
-                            <ArrowUpRight className="ml-2 h-4 w-4"/>
-                        </Button>
-                    </Link>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
+                          <Button size="sm">
+                              {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
+                              <ArrowUpRight className="ml-2 h-4 w-4"/>
+                          </Button>
+                      </Link>
+                    </div>
                 </div>
             </div>
             
@@ -217,3 +219,5 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
+
+    
