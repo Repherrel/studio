@@ -69,13 +69,13 @@ export default function MyProfilePage() {
                         <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                     </Link>
                 </Button>
+                <Button variant="outline" disabled>
+                    <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
+                </Button>
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                     <Link href="/my-profile/payment">
                         <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
                     </Link>
-                </Button>
-                 <Button variant="outline" disabled>
-                    <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
                 </Button>
             </CardFooter>
         </Card>
