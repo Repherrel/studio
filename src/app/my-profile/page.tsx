@@ -18,11 +18,12 @@ import { Separator } from '@/components/ui/separator';
 import { Briefcase, Eye, EyeOff, GraduationCap, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function MyProfilePage() {
   const { user } = useAuth();
   const router = useRouter();
+  const [isSubscribed, setIsSubscribed] = useState(false); // Demo state
   
   // Redirect non-seekers to the main dashboard
   useEffect(() => {
@@ -69,14 +70,22 @@ export default function MyProfilePage() {
                         <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                     </Link>
                 </Button>
-                <Button variant="outline" disabled>
-                    <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
-                </Button>
-                <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-                    <Link href="/my-profile/payment">
-                        <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
-                    </Link>
-                </Button>
+                {isSubscribed ? (
+                    <Button variant="outline" className="text-green-500 border-green-500 hover:text-green-600 hover:border-green-600" disabled>
+                        <Eye className="mr-2 h-4 w-4" /> Profile Listed
+                    </Button>
+                ) : (
+                    <Button variant="destructive" disabled>
+                        <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
+                    </Button>
+                )}
+                {!isSubscribed && (
+                    <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                        <Link href="/my-profile/payment">
+                            <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                        </Link>
+                    </Button>
+                )}
             </CardFooter>
         </Card>
       
