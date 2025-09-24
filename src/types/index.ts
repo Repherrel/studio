@@ -31,6 +31,7 @@ export type Profile = {
   location: string;
   country: string;
   avatarUrl: string;
+  resumeUrl: string;
   summary: string;
   skills: string[];
   experience: Experience[];

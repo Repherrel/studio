@@ -10,6 +10,7 @@ export const profiles: Profile[] = [
     location: 'San Francisco, USA',
     country: 'USA',
     avatarUrl: 'https://picsum.photos/seed/1/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume1/600/800',
     summary:
       'Seasoned Product Manager with over 8 years of experience in launching and scaling AI-powered SaaS products. Passionate about user-centric design and data-driven decision making.',
     skills: ['Product Management', 'AI/ML', 'SaaS', 'Agile', 'Roadmap Planning'],
@@ -51,6 +52,7 @@ export const profiles: Profile[] = [
     location: 'Tokyo, Japan',
     country: 'Japan',
     avatarUrl: 'https://picsum.photos/seed/2/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume2/600/800',
     summary:
       'Expert DevOps Engineer with a decade of experience in designing, implementing, and managing scalable cloud infrastructure on AWS and GCP. Proven track record in CI/CD pipeline automation and cost optimization.',
     skills: ['DevOps', 'AWS', 'Kubernetes', 'Terraform', 'CI/CD'],
@@ -86,6 +88,7 @@ export const profiles: Profile[] = [
     location: 'Dubai, UAE',
     country: 'UAE',
     avatarUrl: 'https://picsum.photos/seed/3/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume3/600/800',
     summary:
       'Creative and detail-oriented UX/UI Design Lead with a passion for crafting beautiful and intuitive user experiences. Specialized in mobile-first design and building comprehensive design systems.',
     skills: ['UX Design', 'UI Design', 'Figma', 'Design Systems', 'User Research'],
@@ -121,6 +124,7 @@ export const profiles: Profile[] = [
     location: 'London, UK',
     country: 'UK',
     avatarUrl: 'https://picsum.photos/seed/4/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume4/600/800',
     summary:
       'Versatile Full-Stack Developer with a strong background in building robust web applications. Proficient in the MERN stack and experienced with Python for backend services and data processing.',
     skills: ['React', 'Node.js', 'Python', 'MongoDB', 'TypeScript'],
@@ -156,6 +160,7 @@ export const profiles: Profile[] = [
     location: 'New York, USA',
     country: 'USA',
     avatarUrl: 'https://picsum.photos/seed/5/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume5/600/800',
     summary:
       'Data Scientist specializing in NLP and text analytics. Experienced in building and deploying machine learning models for sentiment analysis, topic modeling, and chatbots.',
     skills: ['Data Science', 'Python', 'NLP', 'PyTorch', 'Scikit-learn'],
@@ -197,6 +202,7 @@ export const profiles: Profile[] = [
     location: 'Berlin, Germany',
     country: 'Germany',
     avatarUrl: 'https://picsum.photos/seed/6/400/500',
+    resumeUrl: 'https://picsum.photos/seed/resume6/600/800',
     summary:
       'Certified Cybersecurity Analyst focused on threat intelligence and incident response. Skilled in network security, penetration testing, and forensic analysis.',
     skills: ['Cybersecurity', 'Threat Intelligence', 'Penetration Testing', 'SIEM', 'Incident Response'],
