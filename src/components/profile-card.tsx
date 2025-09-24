@@ -77,7 +77,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 <div className="flex flex-col items-end gap-2">
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" onMouseEnter={() => setIsResumeOpen(true)} onMouseLeave={() => setIsResumeOpen(false)}>
                                 <FileText className="mr-2 h-4 w-4" />
                                 Quick View Resume
                             </Button>
@@ -142,7 +142,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
             <CollapsibleTrigger asChild>
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
                     <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs">
-                        Show More
+                        {isExpanded ? "Show Less" : "Show More"}
                         <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', isExpanded && 'rotate-180')} />
                     </Button>
                 </div>
@@ -174,7 +174,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
             </div>
              <Link href={!isVerifiedReferrer ? '/login' : `/profile/${profile.id}`}>
                 <Button>
-                    {isVerifiedReferrer ? "Preview" : "Sign in with work email to Contact"}
+                    {isVerifiedReferrer ? "Preview" : "Sign in with work email to Connect"}
                     <ArrowUpRight className="ml-2 h-4 w-4"/>
                 </Button>
             </Link>
