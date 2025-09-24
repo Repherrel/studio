@@ -31,7 +31,8 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https'
+        ,
         hostname: 'i.imgur.com',
         port: '',
         pathname: '/**',
@@ -42,7 +43,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   },
   serverActions: {
-    allowedOrigins: ["*.google.com", "*.firebase.app", "*.web.app", "localhost:9002"]
+    allowedOrigins: ["*.google.com", "*.firebase.app", "*.web.app", "localhost:9002", "repherrel.com", "*.repherrel.com"]
   }
 };
 
