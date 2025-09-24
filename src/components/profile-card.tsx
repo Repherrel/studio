@@ -61,9 +61,9 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     <CardDescription>{profile.headline}</CardDescription>
                     <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
                     <div className="flex items-center gap-4 text-muted-foreground mt-2">
-                        <Phone className="h-4 w-4" />
-                        <WhatsappIcon className="h-5 w-5" />
-                        <Mail className="h-4 w-4" />
+                        <a href={`tel:${profile.phone}`} className="hover:text-primary"><Phone className="h-4 w-4" /></a>
+                        <a href={`https://wa.me/${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary"><WhatsappIcon className="h-5 w-5" /></a>
+                        <a href={`mailto:${profile.email}`} className="hover:text-primary"><Mail className="h-4 w-4" /></a>
                     </div>
                     <div className="flex flex-wrap gap-1 mt-2">
                     {profile.skills.slice(0, 5).map((skill) => (
@@ -77,7 +77,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 <div className="flex flex-col items-end gap-2">
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" onMouseEnter={() => setIsResumeOpen(true)} onMouseLeave={() => setIsResumeOpen(false)}>
+                            <Button variant="outline" size="sm">
                                 <FileText className="mr-2 h-4 w-4" />
                                 Quick View Resume
                             </Button>
@@ -85,6 +85,8 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                         <PopoverContent 
                         className="w-auto p-0" 
                         align="end"
+                        onMouseEnter={() => setIsResumeOpen(true)} 
+                        onMouseLeave={() => setIsResumeOpen(false)}
                         >
                             <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
                                 <div className="relative w-full">
@@ -167,15 +169,15 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 <CardDescription className="text-base">{profile.headline}</CardDescription>
                 <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
                 <div className="flex items-center gap-4 text-muted-foreground mt-2">
-                    <Phone className="h-4 w-4" />
-                    <WhatsappIcon className="h-5 w-5" />
-                    <Mail className="h-4 w-4" />
+                    <a href={`tel:${profile.phone}`} className="hover:text-primary"><Phone className="h-4 w-4" /></a>
+                    <a href={`https://wa.me/${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary"><WhatsappIcon className="h-5 w-5" /></a>
+                    <a href={`mailto:${profile.email}`} className="hover:text-primary"><Mail className="h-4 w-4" /></a>
                 </div>
             </div>
              <div className="flex flex-col items-end gap-2">
                 <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                     <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm" onMouseEnter={() => setIsResumeOpen(true)} onMouseLeave={() => setIsResumeOpen(false)}>
+                        <Button variant="outline" size="sm">
                             <FileText className="mr-2 h-4 w-4" />
                             Quick View Resume
                         </Button>
@@ -183,6 +185,8 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     <PopoverContent 
                     className="w-auto p-0" 
                     align="end"
+                    onMouseEnter={() => setIsResumeOpen(true)}
+                    onMouseLeave={() => setIsResumeOpen(false)}
                     >
                         <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
                             <div className="relative w-full">
@@ -248,5 +252,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
 
   return focusContent;
 }
+
+    
 
     
