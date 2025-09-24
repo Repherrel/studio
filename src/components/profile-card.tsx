@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Mail, MessageCircle, Phone, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   Card,
   CardDescription,
@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import type { Profile } from '@/types';
 import BlurredPii from './blurred-pii';
@@ -23,14 +22,14 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const { user } = useAuth();
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
 
-  const cardContent = (
+  const cardContent = (isLinked: boolean) => (
     <>
       <Avatar className="h-20 w-20">
         <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
         <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1">
-        <BlurredPii isBlurred={!isVerifiedReferrer}>
+        <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={isLinked}>
           <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
         </BlurredPii>
         <CardDescription>{profile.headline}</CardDescription>
@@ -43,7 +42,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
           ))}
         </div>
         <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 mt-2">
-           <BlurredPii isBlurred={!isVerifiedReferrer}>
+           <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={isLinked}>
               <div className="text-sm text-muted-foreground space-x-4">
                   <span>{profile.email}</span>
                   <span>{profile.phone}</span>
@@ -51,9 +50,9 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
            </BlurredPii>
          </div>
       </div>
-       <Button asChild variant="outline">
-          <Link href={`/profile/${profile.id}`}>View Profile</Link>
-      </Button>
+       <div className="absolute top-4 right-4 p-2 bg-background/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <ArrowUpRight className="h-5 w-5 text-foreground" />
+      </div>
     </>
   );
 
@@ -70,7 +69,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 p-4 text-white">
-          <BlurredPii isBlurred={!isVerifiedReferrer} className="!bg-transparent">
+          <BlurredPii isBlurred={!isVerifiedReferrer} isLinked={true} className="!bg-transparent">
             <h3 className="text-lg font-bold font-headline">{profile.name}</h3>
           </BlurredPii>
           <p className="text-sm">{profile.headline}</p>
@@ -85,8 +84,8 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   if (view === 'list') {
     return (
       <Link href={`/profile/${profile.id}`} className="block w-full">
-        <Card className="flex flex-col sm:flex-row items-start gap-4 p-4 transition-all hover:shadow-md group w-full">
-          {cardContent}
+        <Card className="relative flex flex-col sm:flex-row items-start gap-4 p-4 transition-all hover:shadow-md group w-full">
+          {cardContent(true)}
         </Card>
       </Link>
     );
