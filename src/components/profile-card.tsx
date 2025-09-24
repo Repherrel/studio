@@ -17,6 +17,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { useState } from 'react';
+import { ScrollArea } from './ui/scroll-area';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -70,18 +71,21 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                   className="w-auto p-0" 
                   align="end"
                 >
-                    <div className="relative h-[400px] w-[300px] md:h-[500px] md:w-[400px] bg-muted rounded-md overflow-hidden">
-                        <Image 
-                            src={profile.resumeUrl}
-                            alt={`${profile.name}'s resume`}
-                            fill
-                            style={{ objectFit: 'contain', objectPosition: 'top' }}
-                            data-ai-hint="resume document"
-                        />
-                        { !isVerifiedReferrer && (
-                            <div className="absolute inset-x-0 top-0 h-1/4 bg-background/20 backdrop-blur-sm" />
-                        )}
-                    </div>
+                    <ScrollArea className="h-[400px] w-[300px] md:h-[500px] md:w-[400px] rounded-md">
+                        <div className="relative w-full h-auto">
+                            <Image 
+                                src={profile.resumeUrl}
+                                alt={`${profile.name}'s resume`}
+                                width={400}
+                                height={565} // Approximate height for A4 ratio
+                                className="w-full h-auto"
+                                data-ai-hint="resume document"
+                            />
+                            { !isVerifiedReferrer && (
+                                <div className="absolute inset-x-0 top-0 h-1/4 bg-background/50 backdrop-blur-sm" />
+                            )}
+                        </div>
+                    </ScrollArea>
                 </PopoverContent>
             </Popover>
              <Link
