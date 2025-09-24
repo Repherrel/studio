@@ -76,7 +76,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                             <div>
                                 <h3 className="font-semibold font-headline">AI Profile Ranker</h3>
                                 <p className="text-xs text-muted-foreground">
-                                    Copy paste your job description
+                                    Copy paste your job description and let AI show you profiles
                                 </p>
                             </div>
                         </div>
