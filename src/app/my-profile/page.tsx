@@ -82,7 +82,7 @@ export default function MyProfilePage() {
                 {!isSubscribed && (
                     <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                         <Link href="/my-profile/payment">
-                            <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                            <Briefcase className="mr-2 h-4 w-4" /> List my profile
                         </Link>
                     </Button>
                 )}

@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, List, Pencil, Eye, Sparkles, EyeOff } from 'lucide-react';
+import { User, List, Pencil, Eye, Sparkles, EyeOff, Briefcase } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
@@ -47,7 +47,7 @@ function SeekerProfileDashboard() {
             {!isSubscribed && (
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                     <Link href="/my-profile/payment">
-                        <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                        <Briefcase className="mr-2 h-4 w-4" /> List my profile
                     </Link>
                 </Button>
             )}
