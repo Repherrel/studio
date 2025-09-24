@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, List, Pencil, Eye, Sparkles } from 'lucide-react';
+import { User, List, Pencil, Eye, Sparkles, EyeOff } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
@@ -16,6 +16,7 @@ import Link from 'next/link';
 function SeekerProfileDashboard() {
   const { user } = useAuth();
   const profile = profiles.find((p) => p.id === user?.profileId);
+  const [isSubscribed, setIsSubscribed] = useState(false); // Demo state
 
   if (!profile) return null;
 
@@ -34,11 +35,22 @@ function SeekerProfileDashboard() {
                     <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                 </Link>
             </Button>
-            <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Link href="/my-profile/payment">
-                    <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
-                </Link>
-            </Button>
+            {isSubscribed ? (
+                <Button variant="outline" className="text-green-500 border-green-500 hover:text-green-600 hover:border-green-600" disabled>
+                    <Eye className="mr-2 h-4 w-4" /> Profile Listed
+                </Button>
+            ) : (
+                <Button variant="destructive" disabled>
+                    <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
+                </Button>
+            )}
+            {!isSubscribed && (
+                <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                    <Link href="/my-profile/payment">
+                        <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                    </Link>
+                </Button>
+            )}
         </CardFooter>
     </Card>
   )
