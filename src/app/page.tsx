@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { List, LayoutGrid } from 'lucide-react';
+import { List, User } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
@@ -83,7 +83,7 @@ export default function Home() {
                   onClick={() => setView('focus')}
                   className={view === 'focus' ? 'bg-background shadow-sm' : ''}
                 >
-                  <LayoutGrid className="h-5 w-5" />
+                  <User className="h-5 w-5" />
                 </Button>
                 <Button
                   variant={view === 'list' ? 'outline' : 'ghost'}
