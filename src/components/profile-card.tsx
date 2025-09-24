@@ -65,7 +65,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
             ))}
           </div>
            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 mt-2">
-             <BlurredPii isBlurred={!isVerifiedReferrer} text="sign in with work email to unlimited view profiles freely">
+             <BlurredPii isBlurred={!isVerifiedReferrer} text="sign in with work email to view profiles">
                 <div className="text-sm text-muted-foreground space-x-4">
                     <span>{profile.email}</span>
                     <span>{profile.phone}</span>
