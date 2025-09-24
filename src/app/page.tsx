@@ -124,7 +124,7 @@ export default function Home() {
             >
                 <CarouselContent>
                     {filteredProfiles.map((profile) => (
-                        <CarouselItem key={profile.id} className="md:basis-1/1 lg:basis-1/1">
+                        <CarouselItem key={profile.id} className="md:basis-full lg:basis-full">
                              <div className="p-1">
                                 <ProfileCard profile={profile} view="focus" />
                              </div>
