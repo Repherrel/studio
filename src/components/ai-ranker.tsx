@@ -76,7 +76,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                             <div>
                                 <h3 className="font-semibold font-headline">AI Profile Ranker</h3>
                                 <p className="text-xs text-muted-foreground">
-                                    Copy paste your job description and let AI show you profiles
+                                    paste your job description here and AI will rank profiles for you.
                                 </p>
                             </div>
                         </div>
@@ -91,7 +91,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                 <CardContent className="p-4">
                     <div className="mb-4">
                         <Textarea
-                        placeholder="Paste a job description to rank profiles..."
+                        placeholder="Copy paste your job description"
                         className="min-h-[120px] bg-background/50"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
