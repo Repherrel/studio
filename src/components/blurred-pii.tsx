@@ -1,13 +1,15 @@
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import Link from "next/link";
+import { Lock } from "lucide-react";
 
 type BlurredPiiProps = {
   children: React.ReactNode;
   isBlurred: boolean;
   className?: string;
-  text?: string;
 };
 
-export default function BlurredPii({ children, isBlurred, className, text = "sign in with work email to view profiles" }: BlurredPiiProps) {
+export default function BlurredPii({ children, isBlurred, className }: BlurredPiiProps) {
   if (!isBlurred) {
     return <div className={className}>{children}</div>;
   }
@@ -16,9 +18,12 @@ export default function BlurredPii({ children, isBlurred, className, text = "sig
     <div className={cn("relative", className)}>
       <div className="blur-sm select-none">{children}</div>
       <div className="absolute inset-0 bg-background/50 flex items-center justify-center">
-        <p className="text-xs font-semibold text-foreground/70 p-1 rounded-md bg-secondary text-center">
-          {text}
-        </p>
+        <Button asChild size="sm">
+            <Link href="/login">
+                <Lock className="mr-2 h-4 w-4"/>
+                Sign in to view
+            </Link>
+        </Button>
       </div>
     </div>
   );
