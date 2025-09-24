@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowUpRight, FileText, Lock } from 'lucide-react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +11,11 @@ import type { Profile } from '@/types';
 import BlurredPii from './blurred-pii';
 import Image from 'next/image';
 import { Button } from './ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 interface ProfileCardProps {
   profile: Profile;
@@ -23,47 +29,58 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const cardContent = (
     <>
       <div className="flex w-full flex-col sm:flex-row items-start gap-4">
-        <Avatar className="h-20 w-20">
-          <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
-          <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
-        </Avatar>
-        <div className="flex-1">
-          <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
-            <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
-          </BlurredPii>
-          <CardDescription>{profile.headline}</CardDescription>
-          <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
-          <div className="flex flex-wrap gap-1 mt-2">
-            {profile.skills.slice(0, 5).map((skill) => (
-              <Badge key={skill} variant="secondary">
-                {skill}
-              </Badge>
-            ))}
+        <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
+          <Avatar className="h-20 w-20">
+            <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+            <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
+              <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
+            </BlurredPii>
+            <CardDescription>{profile.headline}</CardDescription>
+            <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
+            <div className="flex flex-wrap gap-1 mt-2">
+              {profile.skills.slice(0, 5).map((skill) => (
+                <Badge key={skill} variant="secondary">
+                  {skill}
+                </Badge>
+              ))}
+            </div>
           </div>
-        </div>
-        <Link
-          href={`/profile/${profile.id}`}
-          className="absolute top-4 right-4"
-        >
-          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <ArrowUpRight className="h-5 w-5 text-foreground" />
-          </Button>
         </Link>
-      </div>
-
-      <div className="hidden group-hover:block transition-all duration-300 mt-4 pt-4 border-t w-full">
-         <div className="relative h-[400px] w-full bg-muted rounded-md overflow-hidden">
-            <Image 
-                src={profile.resumeUrl}
-                alt={`${profile.name}'s resume`}
-                fill
-                style={{ objectFit: 'contain', objectPosition: 'top' }}
-                data-ai-hint="resume document"
-            />
-            { !isVerifiedReferrer && (
-                 <div className="absolute inset-x-0 top-0 h-1/4 bg-background/20 backdrop-blur-sm" />
-            )}
-         </div>
+        <div className="flex items-center gap-2">
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button variant="outline" size="sm">
+                        <FileText className="mr-2 h-4 w-4" />
+                        Resume
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                    <div className="relative h-[400px] w-[300px] md:h-[500px] md:w-[400px] bg-muted rounded-md overflow-hidden">
+                        <Image 
+                            src={profile.resumeUrl}
+                            alt={`${profile.name}'s resume`}
+                            fill
+                            style={{ objectFit: 'contain', objectPosition: 'top' }}
+                            data-ai-hint="resume document"
+                        />
+                        { !isVerifiedReferrer && (
+                            <div className="absolute inset-x-0 top-0 h-1/4 bg-background/20 backdrop-blur-sm" />
+                        )}
+                    </div>
+                </PopoverContent>
+            </Popover>
+             <Link
+                href={`/profile/${profile.id}`}
+                className=" "
+              >
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <ArrowUpRight className="h-5 w-5 text-foreground" />
+                </Button>
+              </Link>
+        </div>
       </div>
     </>
   );
@@ -95,7 +112,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   
   if (view === 'list') {
     return (
-        <Card className="relative flex flex-col items-start p-4 transition-all hover:shadow-md group w-full">
+        <Card className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full">
           {cardContent}
         </Card>
     );
