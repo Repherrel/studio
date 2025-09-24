@@ -17,21 +17,12 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Briefcase, Eye, GraduationCap, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useToast } from '@/hooks/use-toast';
 
 export default function MyProfilePage() {
   const { user } = useAuth();
-  const { toast } = useToast();
   
   // For this demo, we find the profile that matches the logged-in seeker's ID.
   const profile = profiles.find((p) => p.id === user?.profileId);
-
-  const handlePublish = () => {
-    toast({
-      title: "Profile Published!",
-      description: "Your profile is now live for referrers to see.",
-    });
-  };
 
   if (!user || user.role !== 'seeker' || !profile) {
     return (
@@ -74,8 +65,10 @@ export default function MyProfilePage() {
                         <Eye className="mr-2 h-4 w-4" /> Preview as Referrer
                     </Link>
                 </Button>
-                <Button onClick={handlePublish} className="bg-accent text-accent-foreground hover:bg-accent/90">
-                    <Sparkles className="mr-2 h-4 w-4" /> Publish Profile
+                <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                    <Link href="/my-profile/payment">
+                        <Sparkles className="mr-2 h-4 w-4" /> Publish for $10/month
+                    </Link>
                 </Button>
             </CardFooter>
         </Card>
