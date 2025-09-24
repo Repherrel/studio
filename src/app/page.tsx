@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { List, RectangleVertical } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
@@ -24,7 +24,7 @@ export default function Home() {
     ...Array.from(new Set(profiles.flatMap((p) => p.skills))),
   ];
 
-  const handleFilter: FilterProps['onFilterChange'] = (type, value) => {
+  const handleFilter: FilterProps['onFilterChange'] = useCallback((type, value) => {
     let newCountry = type === 'country' ? value : country;
     let newSkill = type === 'skill' ? value : skill;
 
@@ -39,7 +39,7 @@ export default function Home() {
       filtered = filtered.filter((p) => p.skills.includes(newSkill));
     }
     setFilteredProfiles(filtered);
-  };
+  }, [country, skill]);
   
   useEffect(() => {
     setFilters({
