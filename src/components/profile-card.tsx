@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, ChevronDown, FileText, Briefcase, GraduationCap, Phone, Mail } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, FileText, Briefcase, GraduationCap, Phone, Mail, User } from 'lucide-react';
 import { Card, CardDescription, CardTitle, CardContent, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -73,12 +74,19 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </div>
                 </div>
                 </Link>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-end gap-2">
+                    <Link
+                        href={`/profile/${profile.id}`}
+                    >
+                        <Button>
+                        View Public Profile <User className="ml-2 h-4 w-4"/>
+                        </Button>
+                    </Link>
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
                             <Button variant="outline" size="sm">
                                 <FileText className="mr-2 h-4 w-4" />
-                                Resume
+                                Quick View Resume
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent 
@@ -99,14 +107,6 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                             </ScrollArea>
                         </PopoverContent>
                     </Popover>
-                    <Link
-                        href={`/profile/${profile.id}`}
-                        className=" "
-                    >
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <ArrowUpRight className="h-5 w-5 text-foreground" />
-                        </Button>
-                    </Link>
                 </div>
             </div>
             

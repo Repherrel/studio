@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -14,14 +15,23 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Briefcase, Building, GraduationCap, Pencil, Sparkles } from 'lucide-react';
+import { Briefcase, Eye, GraduationCap, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MyProfilePage() {
   const { user } = useAuth();
+  const { toast } = useToast();
   
   // For this demo, we find the profile that matches the logged-in seeker's ID.
   const profile = profiles.find((p) => p.id === user?.profileId);
+
+  const handlePublish = () => {
+    toast({
+      title: "Profile Published!",
+      description: "Your profile is now live for referrers to see.",
+    });
+  };
 
   if (!user || user.role !== 'seeker' || !profile) {
     return (
@@ -59,8 +69,13 @@ export default function MyProfilePage() {
                         <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                     </Link>
                 </Button>
-                <Button variant="outline" className="bg-accent/20 border-accent/50">
-                    <Sparkles className="mr-2 h-4 w-4 text-accent" /> Publish for $10/month
+                <Button variant="outline" asChild>
+                   <Link href={`/profile/${profile.id}`}>
+                        <Eye className="mr-2 h-4 w-4" /> Preview as Referrer
+                    </Link>
+                </Button>
+                <Button onClick={handlePublish} className="bg-accent text-accent-foreground hover:bg-accent/90">
+                    <Sparkles className="mr-2 h-4 w-4" /> Publish Profile
                 </Button>
             </CardFooter>
         </Card>
