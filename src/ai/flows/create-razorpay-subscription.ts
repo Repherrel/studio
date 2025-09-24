@@ -24,6 +24,7 @@ const CreateRazorpaySubscriptionInputSchema = z.object({
       })
   }),
   total_count: z.number().describe('The total number of billing cycles for the subscription.'),
+  userId: z.string().describe('The ID of the user creating the subscription.'),
 });
 export type CreateRazorpaySubscriptionInput = z.infer<typeof CreateRazorpaySubscriptionInputSchema>;
 
@@ -60,6 +61,9 @@ const createRazorpaySubscriptionFlow = ai.defineFlow(
           plan_id: plan.id,
           total_count: input.total_count,
           customer_notify: 1,
+          notes: {
+            firebase_user_id: input.userId,
+          }
       });
 
       return {

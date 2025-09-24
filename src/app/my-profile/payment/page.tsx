@@ -73,6 +73,7 @@ export default function PaymentPage() {
             }
         },
         total_count: 12, // For 12 months
+        userId: user.id, // Add user ID to the request
       });
 
       // Redirect user to the Razorpay checkout page
