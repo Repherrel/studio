@@ -36,10 +36,9 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
   const listContent = (
      <Collapsible open={isExpanded} onOpenChange={setIsExpanded} asChild>
         <Card 
-            className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full pb-10"
-            onMouseEnter={() => setIsExpanded(true)}
-            onMouseLeave={() => setIsExpanded(false)}
+            className="relative flex flex-col items-start p-4 transition-all hover:shadow-md w-full"
         >
+          <div className='w-full pb-10'>
             <div className="flex w-full flex-col sm:flex-row items-start gap-4">
                 <Link href={`/profile/${profile.id}`} className="flex items-start gap-4 flex-1">
                 <Avatar className="h-20 w-20">
@@ -64,19 +63,12 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                 <div className="flex items-center gap-2">
                     <Popover open={isResumeOpen} onOpenChange={setIsResumeOpen}>
                         <PopoverTrigger asChild>
-                            <div 
-                            onMouseEnter={() => setIsResumeOpen(true)} 
-                            onMouseLeave={() => setIsResumeOpen(false)}
-                            >
                             <Button variant="outline" size="sm">
                                 <FileText className="mr-2 h-4 w-4" />
                                 Resume
                             </Button>
-                            </div>
                         </PopoverTrigger>
                         <PopoverContent 
-                        onMouseEnter={() => setIsResumeOpen(true)} 
-                        onMouseLeave={() => setIsResumeOpen(false)}
                         className="w-auto p-0" 
                         align="end"
                         >
@@ -131,13 +123,16 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </div>
                 </div>
             </CollapsibleContent>
-
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
-                <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs pointer-events-none">
-                    Show More
-                    <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', isExpanded && 'rotate-180')} />
-                </Button>
             </div>
+
+            <CollapsibleTrigger asChild>
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
+                    <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs">
+                        Show More
+                        <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', isExpanded && 'rotate-180')} />
+                    </Button>
+                </div>
+            </CollapsibleTrigger>
         </Card>
     </Collapsible>
   );
