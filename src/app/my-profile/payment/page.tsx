@@ -5,13 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Check, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import Script from 'next/script';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { createRazorpayOrder } from '@/ai/flows/create-razorpay-order';
+import { createRazorpaySubscription } from '@/ai/flows/create-razorpay-subscription';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 
@@ -30,17 +29,30 @@ const RazorpayIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 )
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
-
 export default function PaymentPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!user) return;
+
+    // Listen for subscription status changes
+    const unsub = onSnapshot(doc(db, "users", user.id), (doc) => {
+      const userData = doc.data();
+      if (userData?.isSubscribed) {
+        updateUser({ isSubscribed: true });
+        toast({
+          title: "Payment Successful!",
+          description: "Your profile is now listed.",
+        });
+        router.push('/my-profile');
+      }
+    });
+
+    return () => unsub();
+  }, [user, router, toast, updateUser]);
 
   const handleRazorpayPayment = async () => {
     if (!user) {
@@ -50,71 +62,27 @@ export default function PaymentPage() {
 
     setIsLoading(true);
     try {
-      // Amount in smallest currency unit (e.g., 1000 for ₹10.00)
-      const order = await createRazorpayOrder({ amount: 1000, currency: 'INR' });
-
-      const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'Repherrel Pro',
-        description: 'Monthly Subscription',
-        order_id: order.id,
-        handler: async function (response: any) {
-          try {
-            // On successful payment, update user's subscription status in Firestore
-            const userDocRef = doc(db, 'users', user.id);
-            await updateDoc(userDocRef, { isSubscribed: true });
-            
-            const profileDocRef = doc(db, 'profiles', user.id);
-            await updateDoc(profileDocRef, { 'visibility.isSubscribed': true });
-
-            updateUser({ isSubscribed: true }); // Update local auth context
-
-            toast({
-              title: "Payment Successful!",
-              description: "Your profile is now listed.",
-            });
-            router.push('/my-profile');
-          } catch (error) {
-            console.error("Error updating subscription status:", error);
-            toast({
-              title: "Update Failed",
-              description: "Could not update your subscription status. Please contact support.",
-              variant: 'destructive'
-            });
-          }
-        },
-        prefill: {
-          name: user?.name,
-          email: user?.email,
-        },
-        theme: {
-          color: '#8B5CF6',
-        },
-        modal: {
-            ondismiss: function() {
-                setIsLoading(false);
+      const subscription = await createRazorpaySubscription({
+        plan: {
+            period: 'monthly',
+            interval: 1,
+            item: {
+                name: 'Repherrel Pro Monthly',
+                amount: 1000, // 1000 paise = 10 INR
+                currency: 'INR',
             }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', function (response: any){
-            toast({
-                title: "Payment Failed",
-                description: response.error.description,
-                variant: 'destructive'
-            });
-            setIsLoading(false);
+        },
+        total_count: 12, // For 12 months
       });
-      rzp.open();
+
+      // Redirect user to the Razorpay checkout page
+      window.location.href = subscription.short_url;
       
     } catch (error) {
       console.error(error);
       toast({
         title: "Payment Failed",
-        description: "Could not initiate Razorpay payment.",
+        description: "Could not initiate Razorpay subscription.",
         variant: 'destructive'
       });
       setIsLoading(false);
@@ -123,11 +91,6 @@ export default function PaymentPage() {
 
 
   return (
-    <>
-    <Script
-        id="razorpay-checkout-js"
-        src="https://checkout.razorpay.com/v1/checkout.js"
-    />
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
@@ -179,7 +142,7 @@ export default function PaymentPage() {
         </CardContent>
         <CardFooter className="flex-col items-start text-xs text-muted-foreground gap-2">
             <p>By clicking "Pay", you agree to our Terms of Service and Privacy Policy.</p>
-            <p>Please use test credentials provided by Razorpay for this demo.</p>
+            <p>You will be redirected to Razorpay to complete your payment.</p>
             <Button asChild className="w-full mt-2">
                 <Link href="/my-profile">
                     Go Back
@@ -188,6 +151,5 @@ export default function PaymentPage() {
         </CardFooter>
       </Card>
     </div>
-    </>
   );
 }
