@@ -10,14 +10,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { LayoutGrid, List } from 'lucide-react';
+import { List, RectangleVertical } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 
 export default function Home() {
-  const [view, setView] = useState<'grid' | 'list'>('list');
+  const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
   const [country, setCountry] = useState('all');
   const [skill, setSkill] = useState('all');
@@ -84,12 +84,12 @@ export default function Home() {
             </Select>
             <div className="flex items-center rounded-md bg-secondary p-1">
               <Button
-                variant={view === 'grid' ? 'outline' : 'ghost'}
+                variant={view === 'focus' ? 'outline' : 'ghost'}
                 size="icon"
-                onClick={() => setView('grid')}
-                className={view === 'grid' ? 'bg-background shadow-sm' : ''}
+                onClick={() => setView('focus')}
+                className={view === 'focus' ? 'bg-background shadow-sm' : ''}
               >
-                <LayoutGrid className="h-5 w-5" />
+                <RectangleVertical className="h-5 w-5" />
               </Button>
               <Button
                 variant={view === 'list' ? 'outline' : 'ghost'}
@@ -109,7 +109,7 @@ export default function Home() {
             ))}
            </div>
         )}
-        {view === 'grid' && (
+        {view === 'focus' && (
            <div className="flex flex-col gap-6">
             {filteredProfiles.map((profile) => (
                 <ProfileCard key={profile.id} profile={profile} view="focus" />
