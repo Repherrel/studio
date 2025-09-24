@@ -9,13 +9,17 @@ import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 import { SearchableSelect } from '@/components/searchable-select';
-import { Input } from '@/components/ui/input';
 
 export default function Home() {
   const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState('all');
   const [skill, setSkill] = useState('all');
+
+  const locations = [
+    'all',
+    ...Array.from(new Set(profiles.map((p) => p.location))),
+  ];
 
   const skills = [
     'all',
@@ -24,10 +28,8 @@ export default function Home() {
 
   const handleFilter = useCallback(() => {
     let filtered = profiles;
-    if (location) {
-      filtered = filtered.filter((p) =>
-        p.location.toLowerCase().includes(location.toLowerCase())
-      );
+    if (location !== 'all') {
+      filtered = filtered.filter((p) => p.location === location);
     }
     if (skill !== 'all') {
       filtered = filtered.filter((p) => p.skills.includes(skill));
@@ -55,10 +57,13 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
-                <Input
-                  placeholder="Search by location..."
+                 <SearchableSelect
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={(value) => setLocation(value === location ? 'all' : value)}
+                  options={locations.map(l => ({ value: l, label: l === 'all' ? 'All Locations' : l }))}
+                  placeholder="Filter by location"
+                  searchPlaceholder="Search locations..."
+                  emptyPlaceholder="No locations found."
                   className="w-[180px]"
                 />
                 <SearchableSelect
