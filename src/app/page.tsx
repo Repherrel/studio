@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,11 +7,11 @@ import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
 import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
-import FilterSidebar from '@/components/filter-sidebar';
 import { useSidebar } from '@/components/ui/sidebar';
+import type { FilterProps } from '@/components/filter-sidebar';
 
 export default function Home() {
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { setFilters } = useSidebar();
   const [view, setView] = useState<'list' | 'focus'>('list');
   const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
   const [country, setCountry] = useState('all');
@@ -24,7 +23,7 @@ export default function Home() {
     ...Array.from(new Set(profiles.flatMap((p) => p.skills))),
   ];
 
-  const handleFilter = (type: 'country' | 'skill', value: string) => {
+  const handleFilter: FilterProps['onFilterChange'] = (type, value) => {
     let newCountry = type === 'country' ? value : country;
     let newSkill = type === 'skill' ? value : skill;
 
@@ -39,27 +38,21 @@ export default function Home() {
       filtered = filtered.filter((p) => p.skills.includes(newSkill));
     }
     setFilteredProfiles(filtered);
-
-    if (isMobile) {
-      setOpenMobile(false);
-    }
   };
   
-  const FilterComponent = (
-     <FilterSidebar
-        countries={countries}
-        skills={skills}
-        country={country}
-        skill={skill}
-        onFilterChange={handleFilter}
-      />
-  );
+  useState(() => {
+    setFilters({
+      countries,
+      skills,
+      country,
+      skill,
+      onFilterChange: handleFilter
+    });
+  });
+
 
   return (
     <div className="flex h-full">
-       <aside className="hidden lg:block w-72 border-r">
-         {FilterComponent}
-      </aside>
       <div className="relative flex-1">
         <div className="p-4 md:p-6 flex-1 pb-40">
           <header className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">

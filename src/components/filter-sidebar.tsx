@@ -11,7 +11,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
-interface FilterSidebarProps {
+export interface FilterProps {
   countries: string[];
   skills: string[];
   country: string;
@@ -25,9 +25,9 @@ export default function FilterSidebar({
   country,
   skill,
   onFilterChange,
-}: FilterSidebarProps) {
+}: FilterProps) {
   return (
-    <div className="w-full h-full p-4 space-y-6">
+    <div className="w-full h-full p-4 space-y-6 group-data-[collapsible=icon]:hidden">
        <h2 className="text-xl font-bold font-headline tracking-tight">Filters</h2>
         <div className="space-y-4">
             <div>
