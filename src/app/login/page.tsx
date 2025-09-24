@@ -10,10 +10,35 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import { mockUsers } from '@/lib/auth';
-import { Bot, Linkedin, Mail } from 'lucide-react';
+import { Bot, Linkedin, Mail, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -30,19 +55,44 @@ const MicrosoftIcon = (props: React.SVGProps<SVGSVGElement>) => (
         <rect width="10" height="10" x="2" y="2" rx="1"/>
         <rect width="10" height="10" x="12" y="2" rx="1"/>
         <rect width="10" height="10" x="2" y="12" rx="1"/>
-        <rect width-="10" height="10" x="12" y="12" rx="1"/>
+        <rect width="10" height="10" x="12" y="12" rx="1"/>
     </svg>
 )
+
+const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters."),
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
+
 
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
 
-  const handleLogin = (role: 'seeker' | 'referrer' | 'admin') => {
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+    },
+  });
+
+  const handleSimpleLogin = (role: 'seeker' | 'referrer' | 'admin') => {
     // For demo purposes, we log in as the first user with that role.
     const userToLogin = mockUsers.find(u => u.role === role);
     if (userToLogin) {
       login(userToLogin.id);
+      toast({
+        title: "Login Successful",
+        description: `Welcome back, ${userToLogin.name}!`
+      })
       if (userToLogin.role === 'seeker') {
         router.push('/my-profile');
       } else {
@@ -51,68 +101,153 @@ export default function LoginPage() {
     }
   };
 
+  const onRegisterSubmit = (data: RegisterFormValues) => {
+    setIsLoading(true);
+    console.log("New registration:", data);
+    // Simulate network request
+    setTimeout(() => {
+        // In a real app, you'd create a new user and then log them in.
+        // For this demo, we'll just log in the default seeker.
+        const seekerUser = mockUsers.find(u => u.role === 'seeker');
+        if (seekerUser) {
+            login(seekerUser.id);
+        }
+        setIsLoading(false);
+        setIsRegisterOpen(false);
+        toast({
+            title: "Registration Successful!",
+            description: `Welcome, ${data.name}!`
+        })
+        router.push('/my-profile/edit');
+    }, 1000)
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-lg">
-        <CardHeader className="text-center">
-            <div className="flex justify-center items-center mb-4">
-                <Bot className="h-10 w-10 text-primary" />
-            </div>
-          <CardTitle className="text-2xl font-headline">Welcome to Repherrel</CardTitle>
-          <CardDescription>
-            Sign in to connect with referrers or find top talent.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-6">
-            <div>
-                <h3 className="font-semibold text-lg mb-4 text-center">For Job Seekers</h3>
-                <div className="grid gap-2">
-                    <Button className="w-full" onClick={() => handleLogin('seeker')}>
-                        <Linkedin className="mr-2 h-5 w-5" />
-                        Sign in with LinkedIn
-                    </Button>
-
-                    <div className="relative my-2">
-                        <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-card px-2 text-muted-foreground">
-                            Or
-                            </span>
-                        </div>
-                    </div>
-
-                    <Button variant="outline" className="w-full" onClick={() => handleLogin('seeker')}>
-                        <Mail className="mr-2 h-5 w-5" />
-                        Sign up with Email
-                    </Button>
+      <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
+        <Card className="w-full max-w-lg">
+            <CardHeader className="text-center">
+                <div className="flex justify-center items-center mb-4">
+                    <Bot className="h-10 w-10 text-primary" />
                 </div>
-                 <p className="text-xs text-muted-foreground mt-3 text-center">Showcase your profile and get referred by industry professionals.</p>
-            </div>
-            
-            <Separator />
+            <CardTitle className="text-2xl font-headline">Welcome to Repherrel</CardTitle>
+            <CardDescription>
+                Sign in to connect with referrers or find top talent.
+            </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6">
+                <div>
+                    <h3 className="font-semibold text-lg mb-4 text-center">For Job Seekers</h3>
+                    <div className="grid gap-2">
+                        <Button className="w-full" onClick={() => handleSimpleLogin('seeker')}>
+                            <Linkedin className="mr-2 h-5 w-5" />
+                            Sign in with LinkedIn
+                        </Button>
 
-            <div>
-                 <h3 className="font-semibold text-lg mb-4 text-center">For Referrers & Finders</h3>
-                 <div className="grid gap-2">
-                    <Button variant="outline" className="w-full" onClick={() => handleLogin('referrer')}>
-                        <GoogleIcon className="mr-2 h-5 w-5"/>
-                        Sign in with Google
-                    </Button>
-                    <Button variant="outline" className="w-full" onClick={() => handleLogin('referrer')}>
-                        <MicrosoftIcon className="mr-2 h-5 w-5"/>
-                        Sign in with Microsoft
-                    </Button>
-                     <Button variant="outline" className="w-full" onClick={() => handleLogin('referrer')}>
-                        Sign in with Work Email
-                    </Button>
-                 </div>
-                <p className="text-xs text-muted-foreground mt-2 text-center">Only work emails are accepted. No personal email providers (Gmail, Yahoo, etc.).</p>
-            </div>
+                        <div className="relative my-2">
+                            <div className="absolute inset-0 flex items-center">
+                                <span className="w-full border-t" />
+                            </div>
+                            <div className="relative flex justify-center text-xs uppercase">
+                                <span className="bg-card px-2 text-muted-foreground">
+                                Or
+                                </span>
+                            </div>
+                        </div>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                                <Mail className="mr-2 h-5 w-5" />
+                                Sign up with Email
+                            </Button>
+                        </DialogTrigger>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-3 text-center">Showcase your profile and get referred by industry professionals.</p>
+                </div>
+                
+                <Separator />
 
-        </CardContent>
-      </Card>
+                <div>
+                    <h3 className="font-semibold text-lg mb-4 text-center">For Referrers & Finders</h3>
+                    <div className="grid gap-2">
+                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
+                            <GoogleIcon className="mr-2 h-5 w-5"/>
+                            Sign in with Google
+                        </Button>
+                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
+                            <MicrosoftIcon className="mr-2 h-5 w-5"/>
+                            Sign in with Microsoft
+                        </Button>
+                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
+                            Sign in with Work Email
+                        </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">Only work emails are accepted. No personal email providers (Gmail, Yahoo, etc.).</p>
+                </div>
+
+            </CardContent>
+        </Card>
+
+        <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create a Job Seeker Account</DialogTitle>
+              <DialogDescription>
+                Fill out the form below to get started.
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Full Name</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="John Doe" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="john.doe@example.com" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="password"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Password</FormLabel>
+                                <FormControl>
+                                    <Input type="password" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="ghost">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit" disabled={isLoading}>
+                            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Create Account
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </Form>
+          </DialogContent>
+      </Dialog>
     </div>
   );
 }
