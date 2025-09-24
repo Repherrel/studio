@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -19,6 +20,7 @@ interface AiRankerProps {
 
 function serializeProfile(profile: Profile): string {
   return `
+    Profile ID: ${profile.id}
     Name: ${profile.name}
     Headline: ${profile.headline}
     Location: ${profile.location}
@@ -39,6 +41,10 @@ export default function AiRanker({ profiles }: AiRankerProps) {
   const handleRanking = async () => {
     if (!prompt) {
       toast({ title: 'Prompt is empty', description: 'Please enter a job description or prompt.', variant: 'destructive' });
+      return;
+    }
+    if (profiles.length === 0) {
+      toast({ title: 'No profiles to rank', description: 'There are no profiles loaded to be ranked.', variant: 'default' });
       return;
     }
     setIsLoading(true);
@@ -76,7 +82,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                             <div>
                                 <h3 className="font-semibold font-headline">AI Profile Ranker</h3>
                                 <p className="text-xs text-muted-foreground">
-                                    paste your job description here and AI will rank profiles for you.
+                                    Paste a job description to rank candidates.
                                 </p>
                             </div>
                         </div>
@@ -91,7 +97,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                 <CardContent className="p-4">
                     <div className="mb-4">
                         <Textarea
-                        placeholder="Copy paste your job description"
+                        placeholder="Copy and paste your job description here..."
                         className="min-h-[120px] bg-background/50"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
@@ -131,7 +137,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
                             <div key={result.rank} className="p-3 rounded-lg border bg-secondary/50">
                                 <div className="flex items-center gap-3 mb-1">
                                     <Badge className="text-base font-bold">{`#${result.rank}`}</Badge>
-                                    <p className="font-semibold truncate text-sm">{result.profile.split('\n')[1]?.replace('Name: ', '').trim()}</p>
+                                    <p className="font-semibold truncate text-sm">{result.profile.split('\n')[2]?.replace('Name: ', '').trim()}</p>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     {result.reason}

@@ -30,7 +30,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
-import { mockUsers } from '@/lib/auth';
 import { Bot, Linkedin, Mail, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useForm } from 'react-hook-form';
@@ -38,7 +37,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-
+import { signInWithPopup, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import type { User } from '@/types';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -69,7 +71,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const router = useRouter();
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -84,34 +86,65 @@ export default function LoginPage() {
     },
   });
 
-  const handleSimpleLogin = (role: 'seeker' | 'referrer' | 'admin') => {
-    // For demo purposes, we log in as the first user with that role.
-    const userToLogin = mockUsers.find(u => u.role === role);
-    if (userToLogin) {
-      login(userToLogin.id);
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${userToLogin.name}!`
-      })
-      if (userToLogin.role === 'seeker') {
-        router.push('/my-profile');
-      } else {
-        router.push('/');
+  const handleOAuthLogin = async (provider: 'google' | 'microsoft' | 'linkedin') => {
+      let authProvider;
+      switch (provider) {
+        case 'google':
+            authProvider = new GoogleAuthProvider();
+            break;
+        case 'microsoft':
+            authProvider = new OAuthProvider('microsoft.com');
+            break;
+        case 'linkedin':
+            // Note: LinkedIn via Firebase requires special permissions.
+            // This is a placeholder for a custom OAuth flow if needed.
+            toast({ title: "Coming Soon!", description: "LinkedIn sign-in is not yet enabled.", variant: "default" });
+            return;
+        default:
+            return;
       }
-    }
+      
+      try {
+          const result = await signInWithPopup(auth, authProvider);
+          const firebaseUser = result.user;
+          const userDocRef = doc(db, 'users', firebaseUser.uid);
+          const userDoc = await getDoc(userDocRef);
+
+          if (!userDoc.exists()) {
+              // New user, create a document in Firestore
+              const newUser: User = {
+                  id: firebaseUser.uid,
+                  name: firebaseUser.displayName || 'New User',
+                  email: firebaseUser.email!,
+                  role: 'referrer', // Assume OAuth logins are referrers
+                  isVerified: false,
+                  isSubscribed: false,
+                  avatarUrl: firebaseUser.photoURL || `https://i.pravatar.cc/150?u=${firebaseUser.uid}`,
+              };
+              await setDoc(userDocRef, newUser);
+          }
+          
+          toast({
+              title: "Login Successful",
+              description: `Welcome back, ${firebaseUser.displayName}!`
+          });
+
+          router.push('/');
+
+      } catch (error: any) {
+          console.error("OAuth login error:", error);
+          toast({
+              title: "Login Failed",
+              description: error.message,
+              variant: "destructive"
+          });
+      }
   };
 
-  const onRegisterSubmit = (data: RegisterFormValues) => {
+  const onRegisterSubmit = async (data: RegisterFormValues) => {
     setIsLoading(true);
-    console.log("New registration:", data);
-    // Simulate network request
-    setTimeout(() => {
-        // In a real app, you'd create a new user and then log them in.
-        // For this demo, we'll just log in the default seeker.
-        const seekerUser = mockUsers.find(u => u.role === 'seeker');
-        if (seekerUser) {
-            login(seekerUser.id);
-        }
+    try {
+        await register(data.name, data.email, data.password);
         setIsLoading(false);
         setIsRegisterOpen(false);
         toast({
@@ -119,7 +152,15 @@ export default function LoginPage() {
             description: `Welcome, ${data.name}!`
         })
         router.push('/my-profile/edit');
-    }, 1000)
+    } catch(error: any) {
+        console.error("Registration error:", error);
+        toast({
+            title: "Registration Failed",
+            description: error.message,
+            variant: "destructive"
+        });
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -139,7 +180,7 @@ export default function LoginPage() {
                 <div>
                     <h3 className="font-semibold text-lg mb-4 text-center">For Job Seekers</h3>
                     <div className="grid gap-2">
-                        <Button className="w-full" onClick={() => handleSimpleLogin('seeker')}>
+                        <Button className="w-full" onClick={() => handleOAuthLogin('linkedin')}>
                             <Linkedin className="mr-2 h-5 w-5" />
                             Sign in with LinkedIn
                         </Button>
@@ -169,17 +210,19 @@ export default function LoginPage() {
                 <div>
                     <h3 className="font-semibold text-lg mb-4 text-center">For Referrers & Finders</h3>
                     <div className="grid gap-2">
-                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
+                        <Button variant="outline" className="w-full" onClick={() => handleOAuthLogin('google')}>
                             <GoogleIcon className="mr-2 h-5 w-5"/>
                             Sign in with Google
                         </Button>
-                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
+                        <Button variant="outline" className="w-full" onClick={() => handleOAuthLogin('microsoft')}>
                             <MicrosoftIcon className="mr-2 h-5 w-5"/>
                             Sign in with Microsoft
                         </Button>
-                        <Button variant="outline" className="w-full" onClick={() => handleSimpleLogin('referrer')}>
-                            Sign in with Work Email
-                        </Button>
+                         <DialogTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                                Sign in with Work Email
+                            </Button>
+                        </DialogTrigger>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2 text-center">Only work emails are accepted. No personal email providers (Gmail, Yahoo, etc.).</p>
                 </div>

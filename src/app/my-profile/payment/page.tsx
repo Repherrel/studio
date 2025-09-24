@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { createRazorpayOrder } from '@/ai/flows/create-razorpay-order';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 
 const StripeIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -36,11 +38,16 @@ declare global {
 
 export default function PaymentPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
 
   const handleRazorpayPayment = async () => {
+    if (!user) {
+        toast({ title: 'Not authenticated', description: 'Please log in to subscribe.', variant: 'destructive'});
+        return;
+    }
+
     setIsLoading(true);
     try {
       // Amount in smallest currency unit (e.g., 1000 for ₹10.00)
@@ -53,14 +60,30 @@ export default function PaymentPage() {
         name: 'Repherrel Pro',
         description: 'Monthly Subscription',
         order_id: order.id,
-        handler: function (response: any) {
-          toast({
-            title: "Payment Successful!",
-            description: "Your profile is now listed.",
-          });
-          // Here you would typically verify the payment signature on your backend
-          // For demo, we'll just redirect
-          router.push('/my-profile');
+        handler: async function (response: any) {
+          try {
+            // On successful payment, update user's subscription status in Firestore
+            const userDocRef = doc(db, 'users', user.id);
+            await updateDoc(userDocRef, { isSubscribed: true });
+            
+            const profileDocRef = doc(db, 'profiles', user.id);
+            await updateDoc(profileDocRef, { 'visibility.isSubscribed': true });
+
+            updateUser({ isSubscribed: true }); // Update local auth context
+
+            toast({
+              title: "Payment Successful!",
+              description: "Your profile is now listed.",
+            });
+            router.push('/my-profile');
+          } catch (error) {
+            console.error("Error updating subscription status:", error);
+            toast({
+              title: "Update Failed",
+              description: "Could not update your subscription status. Please contact support.",
+              variant: 'destructive'
+            });
+          }
         },
         prefill: {
           name: user?.name,
@@ -69,9 +92,22 @@ export default function PaymentPage() {
         theme: {
           color: '#8B5CF6',
         },
+        modal: {
+            ondismiss: function() {
+                setIsLoading(false);
+            }
+        }
       };
 
       const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (response: any){
+            toast({
+                title: "Payment Failed",
+                description: response.error.description,
+                variant: 'destructive'
+            });
+            setIsLoading(false);
+      });
       rzp.open();
       
     } catch (error) {
@@ -81,8 +117,7 @@ export default function PaymentPage() {
         description: "Could not initiate Razorpay payment.",
         variant: 'destructive'
       });
-    } finally {
-        setIsLoading(false);
+      setIsLoading(false);
     }
   };
 

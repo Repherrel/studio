@@ -4,9 +4,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AuthContext } from '@/hooks/use-auth';
 import type { User as AppUser } from '@/types';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, User as FirebaseUser, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
@@ -22,8 +22,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser({ id: userDoc.id, ...userDoc.data() } as AppUser);
           } else {
             // This case might happen if user record in Auth exists but not in Firestore.
-            // You might want to create it or log them out.
-            setUser(null); 
+            // For new registrations, we create this document.
+            // If it's missing for a logged-in user, we log them out.
+            console.warn("User document not found in Firestore for UID:", firebaseUser.uid);
+            await auth.signOut();
+            setUser(null);
           }
         } catch (error) {
           console.error("Error fetching user data from Firestore:", error);
@@ -38,12 +41,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const login = useCallback(async (uid: string) => {
-    const userDocRef = doc(db, 'users', uid);
+  const login = useCallback(async (email: string, password: string): Promise<AppUser> => {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userDocRef = doc(db, 'users', userCredential.user.uid);
     const userDoc = await getDoc(userDocRef);
     if (userDoc.exists()) {
-      setUser({ id: userDoc.id, ...userDoc.data() } as AppUser);
+      const userData = { id: userDoc.id, ...userDoc.data() } as AppUser;
+      setUser(userData);
+      return userData;
+    } else {
+      throw new Error("User data not found in Firestore.");
     }
+  }, []);
+
+  const register = useCallback(async (name: string, email: string, password: string): Promise<AppUser> => {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const firebaseUser = userCredential.user;
+    
+    // For this app, new email registrations are always 'seeker'
+    const newUser: AppUser = {
+      id: firebaseUser.uid,
+      name,
+      email: firebaseUser.email!,
+      role: 'seeker',
+      isVerified: false,
+      isSubscribed: false,
+      avatarUrl: `https://i.pravatar.cc/150?u=${firebaseUser.uid}` // Default avatar
+    };
+
+    const userDocRef = doc(db, 'users', firebaseUser.uid);
+    await setDoc(userDocRef, newUser);
+    setUser(newUser);
+    return newUser;
   }, []);
 
 
@@ -51,8 +80,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await auth.signOut();
     setUser(null);
   }, []);
+  
+  const updateUser = (updatedData: Partial<AppUser>) => {
+    if (user) {
+      setUser(prevUser => ({...prevUser!, ...updatedData}));
+    }
+  };
 
-  const value = { user, login, logout, isLoaded };
+
+  const value = { user, login, register, logout, isLoaded, updateUser };
 
   return (
     <AuthContext.Provider value={value}>

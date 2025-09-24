@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
-import { profiles } from '@/lib/data';
 import {
   Card,
   CardContent,
@@ -16,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Briefcase, Download, GraduationCap, Send } from 'lucide-react';
+import { Briefcase, Download, GraduationCap, Send, Loader2 } from 'lucide-react';
 import BlurredPii from '@/components/blurred-pii';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -29,20 +28,47 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { useEffect, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Profile } from '@/types';
 
 
 export default function ProfileDetailPage() {
   const params = useParams();
-  const { user } = useAuth();
+  const { user, isLoaded } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   const id = params.id as string;
-  const profile = profiles.find((p) => p.id === id);
+  
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const isVerifiedReferrer = user?.role === 'referrer' && user.isVerified;
 
+  useEffect(() => {
+    if (id) {
+        const fetchProfile = async () => {
+            setIsLoading(true);
+            const profileDocRef = doc(db, 'profiles', id);
+            const profileDoc = await getDoc(profileDocRef);
+
+            if (profileDoc.exists()) {
+                setProfile({ id: profileDoc.id, ...profileDoc.data() } as Profile);
+            } else {
+                toast({ title: "Not Found", description: "This profile does not exist.", variant: "destructive" });
+                router.push('/');
+            }
+            setIsLoading(false);
+        };
+        fetchProfile();
+    }
+  }, [id, toast, router]);
+
   const handleDownload = () => {
-    if (!isVerifiedReferrer) return;
+    if (!isVerifiedReferrer || !profile?.resumeUrl) return;
+    window.open(profile.resumeUrl, '_blank');
     toast({
       title: "Resume Downloaded",
       description: `The resume for ${profile?.name} has been downloaded.`,
@@ -54,6 +80,14 @@ export default function ProfileDetailPage() {
         title: "Referral Submitted!",
         description: `${profile?.name} has been referred successfully.`
     })
+  }
+  
+  if (isLoading || !isLoaded) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
   }
 
   if (!profile) {
@@ -84,8 +118,8 @@ export default function ProfileDetailPage() {
                 <p className="text-sm text-muted-foreground mt-1">{profile.location}</p>
                  <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
                     <div className="text-sm text-muted-foreground mt-2 space-x-4">
-                        <span>{profile.email}</span>
-                        <span>{profile.phone}</span>
+                        <a href={`mailto:${profile.email}`} className="hover:text-primary">{profile.email}</a>
+                        <a href={`tel:${profile.phone}`} className="hover:text-primary">{profile.phone}</a>
                     </div>
                  </BlurredPii>
               </div>
@@ -126,7 +160,7 @@ export default function ProfileDetailPage() {
                   </AlertDialogContent>
                 </AlertDialog>
                 <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
-                  <Button variant="outline" className="ml-2" onClick={handleDownload} disabled={!isVerifiedReferrer}>
+                  <Button variant="outline" className="ml-2" onClick={handleDownload} disabled={!isVerifiedReferrer || !profile.resumeUrl}>
                       <Download className="mr-2 h-4 w-4" /> Download Resume
                   </Button>
                 </BlurredPii>

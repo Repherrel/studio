@@ -6,16 +6,20 @@ import type { User } from '@/types';
 
 interface AuthContextType {
   user: User | null;
-  login: (userId: string) => void;
+  login: (email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
   isLoaded: boolean;
+  updateUser: (data: Partial<User>) => void;
 }
 
 export const AuthContext = createContext<AuthContextType>({
   user: null,
-  login: () => {},
+  login: async () => { throw new Error('login not implemented'); },
+  register: async () => { throw new Error('register not implemented')},
   logout: () => {},
   isLoaded: false,
+  updateUser: () => {}
 });
 
 export const useAuth = () => {

@@ -12,10 +12,8 @@ export type User = {
 export type Experience = {
   title: string;
   company: string;
-  startDate: string;
-  endDate?: string;
-  description?: string;
   duration?: string;
+  description?: string;
 };
 
 export type Education = {
@@ -43,5 +41,6 @@ export type Profile = {
     hideFromCompanies: boolean;
     hiddenCompanies?: string;
     workEmailOnly: boolean;
+    isSubscribed: boolean;
   };
 };

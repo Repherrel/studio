@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -19,10 +19,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Linkedin, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Linkedin, Loader2, Plus, Trash2, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { importProfileFromLinkedIn } from '@/ai/flows/import-profile-from-linkedin';
-import type { Profile } from '@/types';
+import { Profile } from '@/types';
 import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
@@ -34,13 +34,18 @@ import {
   DialogFooter,
   DialogClose
 } from '@/components/ui/dialog';
-
+import { useAuth } from '@/hooks/use-auth';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { db, storage } from '@/lib/firebase';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { useRouter } from 'next/navigation';
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
+  headline: z.string().optional(),
   email: z.string().email(),
-  phone: z.string().min(10, "A valid phone number is required."),
-  resume: z.any().refine(files => files?.length == 1, "Resume is required."),
+  phone: z.string().optional(),
+  resume: z.any(),
   location: z.string().min(2, "Location is required."),
   summary: z.string().optional(),
   skills: z.array(z.object({ value: z.string() })).optional(),
@@ -62,6 +67,7 @@ const profileSchema = z.object({
     hideFromCompanies: z.boolean().default(false),
     hiddenCompanies: z.string().optional(),
     workEmailOnly: z.boolean().default(false),
+    isSubscribed: z.boolean().default(false),
   })
 });
 
@@ -69,27 +75,83 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export default function EditProfilePage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isPageLoading, setIsPageLoading] = useState(true);
   const [importData, setImportData] = useState('');
   const { toast } = useToast();
+  const { user, isLoaded } = useAuth();
+  const router = useRouter();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
-      location: '',
-      summary: '',
-      skills: [{ value: '' }],
-      experience: [{ title: '', company: '', startDate: '', endDate: '', description: '' }],
-      education: [{ schoolName: '', degreeName: '', fieldOfStudy: '', startDate: '', endDate: '' }],
-      visibility: {
-        hideFromCompanies: false,
-        hiddenCompanies: '',
-        workEmailOnly: false,
-      }
+        name: '',
+        headline: '',
+        email: '',
+        phone: '',
+        location: '',
+        summary: '',
+        skills: [],
+        experience: [],
+        education: [],
+        visibility: {
+            hideFromCompanies: false,
+            hiddenCompanies: '',
+            workEmailOnly: false,
+            isSubscribed: false,
+        }
     },
   });
+
+  useEffect(() => {
+    if (isLoaded && user) {
+      const fetchProfile = async () => {
+        setIsPageLoading(true);
+        const profileDocRef = doc(db, 'profiles', user.id);
+        const profileDoc = await getDoc(profileDocRef);
+
+        if (profileDoc.exists()) {
+          const data = profileDoc.data() as Profile;
+          form.reset({
+            name: data.name || user.name || '',
+            headline: data.headline || '',
+            email: data.email || user.email || '',
+            phone: data.phone || '',
+            location: data.location || '',
+            summary: data.summary || '',
+            skills: data.skills?.map(s => ({ value: s })) || [],
+            experience: data.experience?.map(e => ({
+              ...e, 
+              endDate: e.endDate || '',
+              description: e.description || '',
+            })) || [],
+            education: data.education?.map(e => ({
+                schoolName: e.school,
+                degreeName: e.degree,
+                fieldOfStudy: e.field || '',
+                startDate: '', // Not in model
+                endDate: '', // Not in model
+            })) || [],
+            visibility: {
+              hideFromCompanies: data.visibility?.hideFromCompanies || false,
+              hiddenCompanies: data.visibility?.hiddenCompanies || '',
+              workEmailOnly: data.visibility?.workEmailOnly || false,
+              isSubscribed: data.visibility?.isSubscribed || false,
+            }
+          });
+        } else {
+            // Pre-fill from user object if no profile exists
+            form.reset({
+                name: user.name || '',
+                email: user.email || '',
+            });
+        }
+        setIsPageLoading(false);
+      };
+      fetchProfile();
+    } else if (isLoaded && !user) {
+        router.push('/login');
+    }
+  }, [user, isLoaded, form, router]);
 
   const { fields: skillFields, append: appendSkill, remove: removeSkill } = useFieldArray({ control: form.control, name: "skills" });
   const { fields: expFields, append: appendExp, remove: removeExp } = useFieldArray({ control: form.control, name: "experience" });
@@ -106,16 +168,14 @@ export default function EditProfilePage() {
     setIsLoading(true);
     try {
       const result = await importProfileFromLinkedIn({ linkedinData: importData });
-      form.reset({
-        name: result.name,
-        email: result.email,
-        summary: result.summary,
-        phone: result.phone || '',
-        location: result.location,
-        skills: result.skills.map(s => ({ value: s })),
-        experience: result.experience.map(e => ({...e, endDate: e.endDate || ''})),
-        education: result.education,
-      });
+      form.setValue('name', result.name);
+      form.setValue('email', result.email);
+      form.setValue('summary', result.summary);
+      form.setValue('phone', result.phone || '');
+      form.setValue('location', result.location);
+      form.setValue('skills', result.skills.map(s => ({ value: s })));
+      form.setValue('experience', result.experience.map(e => ({...e, endDate: e.endDate || ''})));
+      form.setValue('education', result.education);
       toast({ title: "Import Successful", description: "Your profile has been populated." });
     } catch (error) {
       console.error(error);
@@ -125,10 +185,72 @@ export default function EditProfilePage() {
     }
   };
 
-  const onSubmit = (data: ProfileFormValues) => {
-    console.log(data);
-    toast({ title: "Profile Saved!", description: "Your information has been updated." });
+  const onSubmit = async (data: ProfileFormValues) => {
+    if (!user) {
+        toast({ title: "Not Authenticated", description: "You must be logged in to save your profile.", variant: "destructive" });
+        return;
+    }
+    setIsLoading(true);
+
+    try {
+        let resumeUrl = form.getValues('resume'); // Keep existing URL if no new file
+        const resumeFile = data.resume?.[0];
+        if (resumeFile) {
+            const storageRef = ref(storage, `resumes/${user.id}/${resumeFile.name}`);
+            const snapshot = await uploadBytes(storageRef, resumeFile);
+            resumeUrl = await getDownloadURL(snapshot.ref);
+        }
+        
+        const profileData: Profile = {
+            id: user.id,
+            name: data.name,
+            headline: data.headline,
+            email: data.email,
+            phone: data.phone,
+            location: data.location,
+            summary: data.summary,
+            avatarUrl: user.avatarUrl, // Preserve existing avatar
+            resumeUrl: resumeUrl,
+            skills: data.skills?.map(s => s.value) || [],
+            experience: data.experience?.map(e => ({
+                title: e.title,
+                company: e.company,
+                duration: `${e.startDate} - ${e.endDate || 'Present'}`,
+                description: e.description,
+            })) || [],
+            education: data.education?.map(e => ({
+                school: e.schoolName,
+                degree: e.degreeName,
+                field: e.fieldOfStudy,
+                duration: `${e.startDate} - ${e.endDate}`,
+            })) || [],
+            visibility: data.visibility,
+        };
+
+        const profileDocRef = doc(db, 'profiles', user.id);
+        await setDoc(profileDocRef, profileData, { merge: true });
+
+        // also update the user record
+        const userDocRef = doc(db, 'users', user.id);
+        await updateDoc(userDocRef, { name: data.name, email: data.email });
+
+        toast({ title: "Profile Saved!", description: "Your information has been updated." });
+        router.push('/my-profile');
+    } catch (error) {
+        console.error("Profile save error:", error);
+        toast({ title: "Save Failed", description: "Could not save your profile.", variant: "destructive" });
+    } finally {
+        setIsLoading(false);
+    }
   };
+  
+  if (isPageLoading || !isLoaded) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-6">
@@ -175,6 +297,9 @@ export default function EditProfilePage() {
               <FormField name="name" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
+              <FormField name="headline" control={form.control} render={({ field }) => (
+                <FormItem><FormLabel>Headline</FormLabel><FormControl><Input {...field} placeholder="e.g. Senior Software Engineer at Tech Corp" /></FormControl><FormMessage /></FormItem>
+              )} />
               <FormField name="email" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
@@ -218,8 +343,8 @@ export default function EditProfilePage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField name={`experience.${index}.title`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
                     <FormField name={`experience.${index}.company`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField name={`experience.${index}.startDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField name={`experience.${index}.endDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
+                    <FormField name={`experience.${index}.startDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} placeholder="YYYY-MM" /></FormControl></FormItem>)} />
+                    <FormField name={`experience.${index}.endDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>End Date (or leave blank)</FormLabel><FormControl><Input {...field} placeholder="YYYY-MM" /></FormControl></FormItem>)} />
                   </div>
                   <FormField name={`experience.${index}.description`} control={form.control} render={({ field }) => (<FormItem className="mt-4"><FormLabel>Description</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>)} />
                   <Button type="button" variant="ghost" size="sm" className="mt-4 text-destructive hover:text-destructive" onClick={() => removeExp(index)}><Trash2 className="mr-2 h-4 w-4" /> Remove Experience</Button>
@@ -240,8 +365,8 @@ export default function EditProfilePage() {
                     <FormField name={`education.${index}.schoolName`} control={form.control} render={({ field }) => (<FormItem><FormLabel>School</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
                     <FormField name={`education.${index}.degreeName`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Degree</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
                     <FormField name={`education.${index}.fieldOfStudy`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Field of Study</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField name={`education.${index}.startDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                    <FormField name={`education.${index}.endDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
+                    <FormField name={`education.${index}.startDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} placeholder="YYYY-MM" /></FormControl></FormItem>)} />
+                    <FormField name={`education.${index}.endDate`} control={form.control} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input {...field} placeholder="YYYY-MM" /></FormControl></FormItem>)} />
                    </div>
                   <Button type="button" variant="ghost" size="sm" className="mt-4 text-destructive hover:text-destructive" onClick={() => removeEdu(index)}><Trash2 className="mr-2 h-4 w-4" /> Remove Education</Button>
                 </CardContent>
@@ -308,13 +433,12 @@ export default function EditProfilePage() {
             </CardContent>
           </Card>
 
-          <Button type="submit" size="lg">Save Profile</Button>
+          <Button type="submit" size="lg" disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Save className="mr-2 h-4 w-4" /> Save Profile
+          </Button>
         </form>
       </Form>
     </div>
   );
-
-    
-    
-
-    
+}

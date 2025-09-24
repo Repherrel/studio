@@ -1,25 +1,24 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, List, Pencil, Eye, Sparkles, EyeOff, Briefcase } from 'lucide-react';
+import { User, List, Pencil, Eye, EyeOff, Briefcase } from 'lucide-react';
 import ProfileCard from '@/components/profile-card';
 import AiRanker from '@/components/ai-ranker';
-import { profiles } from '@/lib/data';
 import type { Profile } from '@/types';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import Link from 'next/link';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Loader2 } from 'lucide-react';
 
 function SeekerProfileDashboard() {
   const { user } = useAuth();
-  const profile = profiles.find((p) => p.id === user?.id);
-  const [isSubscribed, setIsSubscribed] = useState(false); // Demo state
-
-  if (!profile) return null;
+  
+  if (!user) return null;
 
   return (
     <Card className="mb-6">
@@ -28,29 +27,34 @@ function SeekerProfileDashboard() {
             <CardDescription>Manage your profile and see how you appear to referrers.</CardDescription>
         </CardHeader>
         <CardContent>
-            <p>Welcome back, {user?.name}! Here's how your profile looks to referrers.</p>
+            <p>Welcome back, {user?.name}! Here's a quick overview.</p>
         </CardContent>
         <CardFooter className="gap-2">
+            <Button asChild>
+                <Link href="/my-profile">
+                    <User className="mr-2 h-4 w-4" /> View My Profile
+                </Link>
+            </Button>
             <Button asChild>
                 <Link href="/my-profile/edit">
                     <Pencil className="mr-2 h-4 w-4" /> Edit Profile
                 </Link>
             </Button>
-            {isSubscribed ? (
+            {user.isSubscribed ? (
                 <Button variant="outline" className="text-green-500 border-green-500 hover:text-green-600 hover:border-green-600" disabled>
                     <Eye className="mr-2 h-4 w-4" /> Profile Listed
                 </Button>
             ) : (
+                <>
                 <Button variant="destructive" disabled>
                     <EyeOff className="mr-2 h-4 w-4" /> Profile not listed
                 </Button>
-            )}
-            {!isSubscribed && (
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                     <Link href="/my-profile/payment">
                         <Briefcase className="mr-2 h-4 w-4" /> List my Profile in Classifieds
                     </Link>
                 </Button>
+                </>
             )}
         </CardFooter>
     </Card>
@@ -61,12 +65,31 @@ function SeekerProfileDashboard() {
 export default function Home() {
   const { user } = useAuth();
   const [view, setView] = useState<'list' | 'focus'>('list');
-  const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>(profiles);
+  const [allProfiles, setAllProfiles] = useState<Profile[]>([]);
+  const [filteredProfiles, setFilteredProfiles] = useState<Profile[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [locationKeyword, setLocationKeyword] = useState('');
   const [skillKeyword, setSkillKeyword] = useState('');
 
+  useEffect(() => {
+    setIsLoading(true);
+    // Only fetch profiles that are subscribed
+    const q = query(collection(db, 'profiles'), where('visibility.isSubscribed', '==', true));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const profilesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Profile));
+      setAllProfiles(profilesData);
+      setFilteredProfiles(profilesData);
+      setIsLoading(false);
+    }, (error) => {
+      console.error("Error fetching profiles: ", error);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   const handleFilter = useCallback(() => {
-    let filtered = profiles;
+    let filtered = allProfiles;
 
     if (locationKeyword) {
       filtered = filtered.filter((p) =>
@@ -81,7 +104,7 @@ export default function Home() {
     }
 
     setFilteredProfiles(filtered);
-  }, [locationKeyword, skillKeyword]);
+  }, [allProfiles, locationKeyword, skillKeyword]);
 
   useEffect(() => {
     handleFilter();
@@ -136,14 +159,17 @@ export default function Home() {
               </div>
             </div>
           </header>
-          {view === 'list' && (
+          {isLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : view === 'list' ? (
             <div className="flex flex-col gap-4">
               {filteredProfiles.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} view="list" />
               ))}
             </div>
-          )}
-          {view === 'focus' && (
+          ) : (
             <div className="flex flex-col gap-6">
               {filteredProfiles.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} view="focus" />

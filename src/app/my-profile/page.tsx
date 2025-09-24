@@ -2,7 +2,6 @@
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
-import { profiles } from '@/lib/data';
 import {
   Card,
   CardContent,
@@ -15,44 +14,54 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Briefcase, Eye, EyeOff, GraduationCap, Pencil, Sparkles } from 'lucide-react';
+import { Briefcase, Eye, EyeOff, GraduationCap, Pencil, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Profile, User } from '@/types';
 
 export default function MyProfilePage() {
-  const { user } = useAuth();
+  const { user, isLoaded } = useAuth();
   const router = useRouter();
-  const [isSubscribed, setIsSubscribed] = useState(false); // Demo state
-  
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
   // Redirect non-seekers to the main dashboard
   useEffect(() => {
-    if (user && user.role !== 'seeker') {
-      router.push('/');
+    if (isLoaded) {
+      if (!user) {
+        router.push('/login');
+      } else if (user.role !== 'seeker') {
+        router.push('/');
+      } else {
+        const fetchProfile = async () => {
+          setIsLoading(true);
+          const profileDocRef = doc(db, 'profiles', user.id);
+          const profileDoc = await getDoc(profileDocRef);
+          if (profileDoc.exists()) {
+            setProfile({ id: profileDoc.id, ...profileDoc.data() } as Profile);
+          } else {
+            // If no profile, maybe redirect to edit page to create one
+            router.push('/my-profile/edit');
+          }
+          setIsLoading(false);
+        };
+        fetchProfile();
+      }
     }
-  }, [user, router]);
-  
-  const profile = profiles.find((p) => p.id === user?.id);
+  }, [user, isLoaded, router]);
 
-  if (!user || user.role !== 'seeker' || !profile) {
+  if (isLoading || !isLoaded || !profile) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Card className="m-4 text-center">
-          <CardHeader>
-            <CardTitle>Access Denied</CardTitle>
-            <CardDescription>
-              You must be logged in as a job seeker to view this page.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-                <Link href="/login">Go to Login</Link>
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
       </div>
     );
   }
+  
+  const isSubscribed = profile.visibility?.isSubscribed ?? false;
 
   return (
     <div className="container mx-auto max-w-5xl p-4 md:p-6">
@@ -62,7 +71,7 @@ export default function MyProfilePage() {
                 <CardDescription>Manage your profile and track your referrals.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p>Welcome back, {user.name}! Here's how your profile looks to referrers.</p>
+                <p>Welcome back, {user?.name}! Here's how your profile looks to referrers.</p>
             </CardContent>
             <CardFooter className="gap-2">
                 <Button asChild>
@@ -94,7 +103,7 @@ export default function MyProfilePage() {
           <Card>
             <CardHeader className="flex flex-row items-start gap-4">
               <Avatar className="h-20 w-20 border-2 border-primary">
-                <AvatarImage src={profile.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
+                <AvatarImage src={user?.avatarUrl} alt={profile.name} data-ai-hint="person photo" />
                 <AvatarFallback>{profile.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <div>
