@@ -31,8 +31,8 @@ export default function BlurredPii({ children, isBlurred, className, displayType
       break;
     case 'icon':
       promptContent = (
-        <div className="absolute inset-0 flex items-center justify-start">
-            <Lock className="h-4 w-4 text-muted-foreground" />
+        <div className="absolute inset-0 flex items-center justify-start pointer-events-none">
+            <Lock className="h-4 w-4 text-muted-foreground ml-1" />
         </div>
       );
       break;
@@ -45,7 +45,7 @@ export default function BlurredPii({ children, isBlurred, className, displayType
 
   return (
     <div className={cn("relative", className)}>
-      <div className="blur-sm select-none">{children}</div>
+      <div className="blur-sm select-none pointer-events-none">{children}</div>
       {promptContent}
     </div>
   );
