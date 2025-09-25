@@ -12,6 +12,8 @@ export type User = {
 export type Experience = {
   title: string;
   company: string;
+  startDate?: string;
+  endDate?: string;
   duration?: string;
   description?: string;
 };
@@ -20,6 +22,8 @@ export type Education = {
   school: string;
   degree: string;
   field?: string;
+  startDate?: string;
+  endDate?: string;
   duration?: string;
 };
 

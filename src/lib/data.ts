@@ -223,5 +223,3 @@ export const profiles: Profile[] = [
     };
 })
 ];
-
-    
