@@ -22,11 +22,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser({ id: userDoc.id, ...userDoc.data() } as AppUser);
           } else {
             // This case might happen if user record in Auth exists but not in Firestore.
-            // For new registrations, we create this document.
-            // If it's missing for a logged-in user, we log them out.
-            console.warn("User document not found in Firestore for UID:", firebaseUser.uid);
-            await auth.signOut();
-            setUser(null);
+            // This can happen with OAuth providers on first login.
+            // We create the user document here.
+            console.warn("User document not found in Firestore for UID, creating one:", firebaseUser.uid);
+             const newUser: AppUser = {
+                id: firebaseUser.uid,
+                name: firebaseUser.displayName || 'New User',
+                email: firebaseUser.email || `${firebaseUser.uid}@repherrel.com`, // Fallback email
+                role: 'referrer', // Assume OAuth logins are referrers
+                isVerified: false,
+                isSubscribed: false,
+                avatarUrl: firebaseUser.photoURL || `https://i.pravatar.cc/150?u=${firebaseUser.uid}`,
+            };
+            await setDoc(userDocRef, newUser);
+            setUser(newUser);
           }
         } catch (error) {
           console.error("Error fetching user data from Firestore:", error);
@@ -96,3 +105,5 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     </AuthContext.Provider>
   );
 }
+
+    
