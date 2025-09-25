@@ -35,7 +35,7 @@ import { Separator } from '@/components/ui/separator';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useState } from 'react';
+import { useState }from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithPopup, GoogleAuthProvider, OAuthProvider } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
@@ -69,21 +69,37 @@ const registerSchema = z.object({
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
+const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
 
 export default function LoginPage() {
   const { login, register } = useAuth();
   const router = useRouter();
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<RegisterFormValues>({
+  const registerForm = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: '',
       email: '',
       password: '',
     },
+  });
+
+  const loginForm = useForm<LoginFormValues>({
+      resolver: zodResolver(loginSchema),
+      defaultValues: {
+          email: '',
+          password: '',
+      }
   });
 
   const handleOAuthLogin = async (provider: 'google' | 'microsoft' | 'linkedin') => {
@@ -96,8 +112,11 @@ export default function LoginPage() {
             authProvider = new OAuthProvider('microsoft.com');
             break;
         case 'linkedin':
-            authProvider = new OAuthProvider('linkedin.com');
-            break;
+             toast({
+              title: "Coming Soon!",
+              description: "LinkedIn sign-in is not yet available.",
+            });
+            return;
         default:
             return;
       }
@@ -105,15 +124,20 @@ export default function LoginPage() {
       try {
           const result = await signInWithPopup(auth, authProvider);
           const firebaseUser = result.user;
+
           const userDocRef = doc(db, 'users', firebaseUser.uid);
           const userDoc = await getDoc(userDocRef);
 
           if (!userDoc.exists()) {
+              const email = provider === 'microsoft' 
+                ? (result as any)._tokenResponse.email || `${firebaseUser.uid}@repherrel.com`
+                : firebaseUser.email!;
+              
               // New user, create a document in Firestore
               const newUser: User = {
                   id: firebaseUser.uid,
                   name: firebaseUser.displayName || 'New User',
-                  email: firebaseUser.email!,
+                  email: email,
                   role: 'referrer', // Assume OAuth logins are referrers
                   isVerified: false,
                   isSubscribed: false,
@@ -161,9 +185,29 @@ export default function LoginPage() {
     }
   };
 
+  const onLoginSubmit = async (data: LoginFormValues) => {
+    setIsLoading(true);
+    try {
+        await login(data.email, data.password);
+        setIsLoading(false);
+        setIsLoginOpen(false);
+        toast({
+            title: "Login Successful!",
+        })
+        router.push('/');
+    } catch(error: any) {
+        console.error("Login error:", error);
+        toast({
+            title: "Login Failed",
+            description: "Invalid email or password.",
+            variant: "destructive"
+        });
+        setIsLoading(false);
+    }
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
         <Card className="w-full max-w-lg">
             <CardHeader className="text-center">
                 <div className="flex justify-center items-center mb-4">
@@ -194,7 +238,7 @@ export default function LoginPage() {
                             </div>
                         </div>
                         <DialogTrigger asChild>
-                            <Button variant="outline" className="w-full">
+                             <Button variant="outline" className="w-full" onClick={() => setIsRegisterOpen(true)}>
                                 <Mail className="mr-2 h-5 w-5" />
                                 Sign up with Email
                             </Button>
@@ -217,7 +261,7 @@ export default function LoginPage() {
                             Sign in with Microsoft
                         </Button>
                          <DialogTrigger asChild>
-                            <Button variant="outline" className="w-full">
+                            <Button variant="outline" className="w-full" onClick={() => setIsLoginOpen(true)}>
                                 Sign in with Work Email
                             </Button>
                         </DialogTrigger>
@@ -228,67 +272,120 @@ export default function LoginPage() {
             </CardContent>
         </Card>
 
-        <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create a Job Seeker Account</DialogTitle>
-              <DialogDescription>
-                Fill out the form below to get started.
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-                <form onSubmit={form.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Full Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="John Doe" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="john.doe@example.com" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Password</FormLabel>
-                                <FormControl>
-                                    <Input type="password" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <DialogFooter>
-                        <DialogClose asChild>
-                            <Button type="button" variant="ghost">Cancel</Button>
-                        </DialogClose>
-                        <Button type="submit" disabled={isLoading}>
-                            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Create Account
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </Form>
-          </DialogContent>
-      </Dialog>
+        {/* Register Dialog */}
+        <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
+            <DialogContent>
+                <DialogHeader>
+                <DialogTitle>Create a Job Seeker Account</DialogTitle>
+                <DialogDescription>
+                    Fill out the form below to get started.
+                </DialogDescription>
+                </DialogHeader>
+                <Form {...registerForm}>
+                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                        <FormField
+                            control={registerForm.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Full Name</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="John Doe" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={registerForm.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="john.doe@example.com" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={registerForm.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input type="password" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="ghost">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={isLoading}>
+                                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Create Account
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+
+        {/* Login Dialog */}
+        <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
+             <DialogContent>
+                <DialogHeader>
+                <DialogTitle>Sign in with Work Email</DialogTitle>
+                <DialogDescription>
+                    Enter your credentials to access your account.
+                </DialogDescription>
+                </DialogHeader>
+                <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                        <FormField
+                            control={loginForm.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="john.doe@company.com" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={loginForm.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input type="password" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="ghost">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={isLoading}>
+                                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Sign In
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }
