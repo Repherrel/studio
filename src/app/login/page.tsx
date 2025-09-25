@@ -96,10 +96,8 @@ export default function LoginPage() {
             authProvider = new OAuthProvider('microsoft.com');
             break;
         case 'linkedin':
-            // Note: LinkedIn via Firebase requires special permissions.
-            // This is a placeholder for a custom OAuth flow if needed.
-            toast({ title: "Coming Soon!", description: "LinkedIn sign-in is not yet enabled.", variant: "default" });
-            return;
+            authProvider = new OAuthProvider('linkedin.com');
+            break;
         default:
             return;
       }
