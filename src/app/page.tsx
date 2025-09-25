@@ -102,7 +102,7 @@ export default function Home() {
           <header className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold font-headline tracking-tight">
-                Candidate Classifieds
+                Talent Pool Dashboard
               </h1>
               <p className="text-muted-foreground">
                 Browse and discover top talent.
