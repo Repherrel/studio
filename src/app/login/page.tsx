@@ -112,11 +112,8 @@ export default function LoginPage() {
             authProvider = new OAuthProvider('microsoft.com');
             break;
         case 'linkedin':
-             toast({
-              title: "Coming Soon!",
-              description: "LinkedIn sign-in is not yet available.",
-            });
-            return;
+             authProvider = new OAuthProvider('oidc.linkedin');
+            break;
         default:
             return;
       }
@@ -129,10 +126,9 @@ export default function LoginPage() {
           const userDoc = await getDoc(userDocRef);
 
           if (!userDoc.exists()) {
-              const email = provider === 'microsoft' 
-                ? (result as any)._tokenResponse.email || `${firebaseUser.uid}@repherrel.com`
-                : firebaseUser.email!;
-              
+              // For Microsoft, the email might be in a different part of the response
+              const email = firebaseUser.email || (result as any)._tokenResponse?.email || `${firebaseUser.uid}@repherrel.com`;
+
               // New user, create a document in Firestore
               const newUser: User = {
                   id: firebaseUser.uid,
@@ -206,8 +202,14 @@ export default function LoginPage() {
     }
   }
 
+  const handleLogin = async () => {
+    setIsLoginOpen(true);
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
+       <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
+        <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
         <Card className="w-full max-w-lg">
             <CardHeader className="text-center">
                 <div className="flex justify-center items-center mb-4">
@@ -261,7 +263,7 @@ export default function LoginPage() {
                             Sign in with Microsoft
                         </Button>
                          <DialogTrigger asChild>
-                            <Button variant="outline" className="w-full" onClick={() => setIsLoginOpen(true)}>
+                            <Button variant="outline" className="w-full" onClick={handleLogin}>
                                 Sign in with Work Email
                             </Button>
                         </DialogTrigger>
@@ -273,7 +275,6 @@ export default function LoginPage() {
         </Card>
 
         {/* Register Dialog */}
-        <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
             <DialogContent>
                 <DialogHeader>
                 <DialogTitle>Create a Job Seeker Account</DialogTitle>
@@ -337,8 +338,7 @@ export default function LoginPage() {
         </Dialog>
 
         {/* Login Dialog */}
-        <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
-             <DialogContent>
+            <DialogContent>
                 <DialogHeader>
                 <DialogTitle>Sign in with Work Email</DialogTitle>
                 <DialogDescription>
