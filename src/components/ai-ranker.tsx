@@ -60,7 +60,7 @@ export default function AiRanker({ profiles }: AiRankerProps) {
       if (!isOpen) {
         setIsOpen(true);
       }
-    } catch (error) সদর {
+    } catch (error) {
       console.error('AI ranking failed:', error);
       toast({ title: 'Ranking Failed', description: 'The AI could not process your request.', variant: 'destructive' });
     } finally {
