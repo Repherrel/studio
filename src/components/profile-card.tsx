@@ -58,7 +58,7 @@ export default function ProfileCard({ profile, view }: ProfileCardProps) {
                     </Link>
                     <div className="flex-1">
                         <Link href={`/profile/${profile.id}`}>
-                            <BlurredPii isBlurred={!isVerifiedReferrer} displayType='icon'>
+                            <BlurredPii isBlurred={!isVerifiedReferrer} displayType="icon">
                                 <CardTitle className="font-headline text-xl">{profile.name}</CardTitle>
                             </BlurredPii>
                             <CardDescription>{profile.headline}</CardDescription>
